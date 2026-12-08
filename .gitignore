@@ -1,0 +1,56 @@
+# Byte-compiled / Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Large datasets, archives, videos, images (DO NOT COMMIT)
+/PIG22_subset.rar/
+/PIG22_subset/
+/新建文件夹/
+/data/
+*.rar
+*.zip
+*.7z
+*.tar
+*.gz
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+*.bmp
+
+# Reference PDFs / Office docs (keep repo lightweight; local only)
+*.pdf
+*.pptx
+*.ppt
+*.docx
+*.doc
+*.xlsx
+
+# Model weights & training runs
+weights/
+runs/
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Generated tracking outputs & visualizations
+outputs/*
+!outputs/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

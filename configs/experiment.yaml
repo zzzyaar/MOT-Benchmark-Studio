@@ -1,0 +1,48 @@
+# 《农业大数据分析》综合实验统一配置
+project:
+  name: pig22-mot-benchmark
+  description: 基于目标检测与5种多目标跟踪算法的群养生猪行为检测与跟踪对比实验
+
+dataset:
+  root: data/PIG22_subset
+  classes:
+    0: eat
+    1: lie
+    2: other
+    3: stand
+  train_videos: ["01", "02", "03", "04", "05"]
+  test_videos: ["15", "16", "17", "18", "19"]
+  mot_gt_dir: data/mot_gt/test
+
+detector:
+  # 全组共用同一个检测器（也可按需切换）
+  framework: ultralytics
+  model: yolo11s.pt          # 可选 yolov8s.pt / yolo11s.pt / yolov5su.pt
+  weights: weights/best.pt   # 训练完成后统一放置路径
+  imgsz: 640
+  epochs: 100
+  batch: 16                  # RTX 3060 6GB 建议 8 或 16
+  conf_thres: 0.25
+  iou_thres: 0.50
+  device: "0"
+
+tracking:
+  methods:
+    - bytetrack
+    - tracktrack
+    - ocsort
+    - botsort
+    - deepsort
+  # 统一输出根目录：outputs/tracks/<method>/<seq>.txt
+  output_dir: outputs/tracks
+  detections_cache_dir: outputs/detections
+
+evaluation:
+  metrics: ["HOTA", "IDF1", "MOTA", "IDSW", "FP", "FN"]
+  iou_threshold: 0.50
+  output_dir: outputs/metrics
+
+visualization:
+  output_dir: outputs/vis
+  save_video: true
+  keyframe_indices: [0, 50, 150, 250]

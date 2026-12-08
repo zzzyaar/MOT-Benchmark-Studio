@@ -1,0 +1,22 @@
+# 建议环境: Python 3.10 + CUDA PyTorch (本机 GPU: RTX 3060 Laptop 6GB)
+# 安装 PyTorch 请优先按本机 CUDA 版本从官网命令安装，例如:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+# 核心框架与基础依赖
+ultralytics>=8.3.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+pandas>=2.0.0
+PyYAML>=6.0
+tqdm>=4.66.0
+scipy>=1.10.0
+
+# 多目标跟踪算法库（可按各自负责的算法按需安装）
+# boxmot 内置 ByteTrack, BoT-SORT, OC-SORT, DeepOCSORT 等
+boxmot>=10.0.0
+# deep-sort-realtime>=1.3.2   # DeepSORT 可选独立轻量实现
+
+# MOT 指标评测（HOTA / IDF1 / MOTA / IDSW）
+# TrackEval 可用于计算标准 HOTA；motmetrics 可快速计算 MOTA/IDF1/IDSW
+motmetrics>=1.4.0
+# git+https://github.com/JonathonLuiten/TrackEval.git
