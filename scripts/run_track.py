@@ -1,4 +1,4 @@
-"""Unified tracking runner for all 5 group members.
+"""Unified tracking runner for all 5 MOT algorithms.
 
 Usage:
     python scripts/run_track.py --tracker bytetrack
@@ -39,6 +39,50 @@ def load_cached_detections(det_path: Path) -> Dict[int, List[Detection]]:
     return by_frame
 
 
+def run_sequence(
+    tracker_name: str,
+    video_path: Path,
+    det_path: Path,
+    out_txt: Path,
+    params: Dict[str, object],
+) -> int:
+    import cv2
+
+    if not video_path.exists():
+        raise FileNotFoundError(f"Missing video: {video_path}")
+    if not det_path.exists():
+        raise FileNotFoundError(
+            f"Missing cached detections: {det_path}. Run scripts/export_detections.py first."
+        )
+
+    dets_by_frame = load_cached_detections(det_path)
+    tracker = get_tracker(tracker_name, params=params)
+    tracker.reset()
+
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise RuntimeError(f"Failed to open video: {video_path}")
+
+    mot_lines: List[str] = []
+    frame_id = 0
+    try:
+        while True:
+            ok, frame_bgr = cap.read()
+            if not ok:
+                break
+            frame_id += 1
+            frame_dets = dets_by_frame.get(frame_id, [])
+            tracks = tracker.update(frame_dets, frame_bgr)
+            for trk in tracks:
+                mot_lines.append(trk.to_mot_line(frame_id))
+    finally:
+        cap.release()
+
+    out_txt.parent.mkdir(parents=True, exist_ok=True)
+    out_txt.write_text("\n".join(mot_lines) + ("\n" if mot_lines else ""), encoding="utf-8")
+    return len(mot_lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run a MOT tracker on PIG22 test videos")
     parser.add_argument(
@@ -52,25 +96,19 @@ def main() -> None:
     parser.add_argument("--det-dir", type=Path, default=Path("outputs/detections"))
     parser.add_argument("--out-dir", type=Path, default=Path("outputs/tracks"))
     parser.add_argument("--seqs", nargs="+", default=["15", "16", "17", "18", "19"])
+    parser.add_argument("--device", type=str, default="0")
     args = parser.parse_args()
 
-    tracker = get_tracker(args.tracker)
     out_tracker_dir = args.out_dir / args.tracker
     out_tracker_dir.mkdir(parents=True, exist_ok=True)
 
+    params = {"device": args.device}
     for seq in args.seqs:
         video_path = args.dataset_root / "videos" / "test" / seq / f"{seq}.mp4"
         det_path = args.det_dir / f"{seq}.txt"
         out_txt = out_tracker_dir / f"{seq}.txt"
-        print(f"[TRACK:{args.tracker}] video={video_path}, det={det_path} -> {out_txt}")
-
-        # TODO: 读取 video_path 的视频帧（cv2.VideoCapture）及 det_path 缓存检测框
-        # 1. tracker.reset()
-        # 2. 对每一帧调用 tracks = tracker.update(dets_for_frame, frame_bgr)
-        # 3. 使用 track.to_mot_line(frame_id) 写入 out_txt
-        tracker.reset()
-
-    print(f"跟踪完成，结果已输出至 {out_tracker_dir}")
+        rows = run_sequence(args.tracker, video_path, det_path, out_txt, params)
+        print(f"[TRACK:{args.tracker}] test/{seq}: {rows} tracked boxes -> {out_txt}")
 
 
 if __name__ == "__main__":

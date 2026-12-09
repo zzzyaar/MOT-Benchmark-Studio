@@ -1,30 +1,36 @@
-"""BoT-SORT runner skeleton.
+"""BoT-SORT runner backed by boxmot.BotSort."""
 
-Suggested backend:
-    - boxmot.BotSort (supports ReID weights + CMC)
-    - or ultralytics YOLO.track(..., tracker="botsort.yaml")
-"""
+from typing import Any, Dict, Optional
 
-from typing import Any, Dict, List, Optional
-
-from .base import BaseTracker, Detection, TrackBox
+from ._boxmot_adapter import BoxMOTAdapter
 
 
-class BoTSORTTracker(BaseTracker):
+def _build_botsort(params: Dict[str, Any]) -> Any:
+    from boxmot import BotSort, BotSortConfig, ReIDConfig
+
+    use_reid = bool(params.get("use_embeddings", False))
+    cfg = BotSortConfig(
+        det_thresh=float(params.get("det_thresh", 0.25)),
+        track_high_thresh=float(params.get("track_high_thresh", 0.5)),
+        track_low_thresh=float(params.get("track_low_thresh", 0.1)),
+        new_track_thresh=float(params.get("new_track_thresh", 0.6)),
+        max_age=int(params.get("max_age", 30)),
+        min_hits=int(params.get("min_hits", 3)),
+        iou_threshold=float(params.get("iou_threshold", 0.3)),
+        use_cmc=bool(params.get("use_cmc", True)),
+        use_embeddings=use_reid,
+    )
+    if use_reid:
+        reid_cfg = ReIDConfig(
+            model=str(params.get("reid_model", "osnet-x0-25-msmt17")),
+            device=str(params.get("device", "0")),
+        )
+        return BotSort(cfg, reid=reid_cfg)
+    return BotSort(cfg)
+
+
+class BoTSORTTracker(BoxMOTAdapter):
     name = "botsort"
 
     def __init__(self, params: Optional[Dict[str, Any]] = None) -> None:
-        super().__init__(params)
-        self._tracker = None
-
-    def reset(self) -> None:
-        # TODO(组员-BoT-SORT): 初始化 boxmot.BotSort 实例（可按需开启/关闭 ReID）
-        raise NotImplementedError("BoTSORTTracker.reset() 尚未实现")
-
-    def update(
-        self,
-        detections: List[Detection],
-        frame_bgr: Optional[Any] = None,
-    ) -> List[TrackBox]:
-        # TODO(组员-BoT-SORT): 更新并返回 List[TrackBox]
-        raise NotImplementedError("BoTSORTTracker.update() 尚未实现")
+        super().__init__(_build_botsort, params=params)

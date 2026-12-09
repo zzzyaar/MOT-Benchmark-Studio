@@ -65,11 +65,12 @@ F:\envs\torch312-cu121\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 第二步：解压数据集并生成标准格式
-1. 将有效压缩包 `PIG22_subset.rar\PIG22_subset.rar` 解压到 `data\PIG22_subset\`（确保存在 `data\PIG22_subset\README.md`）。
-2. 运行预处理脚本（会自动修复训练集 `img/` 路径层级并把测试集 `15~19` 的 `_gt.txt` 转为 MOT 标准格式）：
+### 第二步：数据集与 TrackTrack 源码（本机已就绪）
+1. 本机已将 `PIG22_subset.rar\PIG22_subset.rar` 解压至 `data\PIG22_subset\` 并跑通 `prepare_data.py`（已生成 `data\pig22_yolo.yaml` 与 `data\mot_gt\test\15~19\gt\gt.txt`）。
+2. 如在其他电脑复现，解压后执行预处理脚本，并克隆 `TrackTrack` 官方源码到 `third_party/TrackTrack`：
 ```powershell
-python scripts/prepare_data.py --dataset-root data/PIG22_subset
+F:\envs\torch312-cu121\Scripts\python.exe scripts/prepare_data.py --dataset-root data/PIG22_subset
+git clone --depth 1 https://github.com/kamkyu94/TrackTrack.git third_party/TrackTrack
 ```
 
 ### 第三步：跑通全组共用的检测器（1人执行后群内共享 `best.pt` 和 `outputs/detections/`）

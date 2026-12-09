@@ -15,6 +15,7 @@ env/
 /PIG22_subset/
 /新建文件夹/
 /data/
+/third_party/
 *.rar
 *.zip
 *.7z

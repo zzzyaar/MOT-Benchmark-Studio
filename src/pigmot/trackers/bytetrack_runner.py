@@ -1,34 +1,26 @@
-"""ByteTrack runner skeleton.
+"""ByteTrack runner backed by boxmot.ByteTrack."""
 
-Suggested backend:
-    - boxmot.ByteTrack (recommended for unified cached-detection evaluation)
-    - or ultralytics YOLO.track(..., tracker="bytetrack.yaml")
-"""
+from typing import Any, Dict, Optional
 
-from typing import Any, Dict, List, Optional
-
-from .base import BaseTracker, Detection, TrackBox
+from ._boxmot_adapter import BoxMOTAdapter
 
 
-class ByteTrackTracker(BaseTracker):
+def _build_bytetrack(params: Dict[str, Any]) -> Any:
+    from boxmot import ByteTrack, ByteTrackConfig
+
+    cfg = ByteTrackConfig(
+        min_conf=float(params.get("min_conf", 0.1)),
+        track_thresh=float(params.get("track_thresh", 0.45)),
+        match_thresh=float(params.get("match_thresh", 0.8)),
+        max_age=int(params.get("max_age", 30)),
+        min_hits=int(params.get("min_hits", 3)),
+        iou_threshold=float(params.get("iou_threshold", 0.3)),
+    )
+    return ByteTrack(cfg)
+
+
+class ByteTrackTracker(BoxMOTAdapter):
     name = "bytetrack"
 
     def __init__(self, params: Optional[Dict[str, Any]] = None) -> None:
-        super().__init__(params)
-        self._tracker = None
-
-    def reset(self) -> None:
-        # TODO(组员-ByteTrack): 在每个测试视频开始前重新初始化 ByteTrack 实例
-        # 示例 (boxmot):
-        #   from boxmot import ByteTrack
-        #   self._tracker = ByteTrack(...)
-        raise NotImplementedError("ByteTrackTracker.reset() 尚未实现")
-
-    def update(
-        self,
-        detections: List[Detection],
-        frame_bgr: Optional[Any] = None,
-    ) -> List[TrackBox]:
-        # TODO(组员-ByteTrack): 将 detections 转为 Nx6 numpy 数组 [x1,y1,x2,y2,conf,cls]
-        # 调用 self._tracker.update(dets, frame_bgr) 并返回 List[TrackBox]
-        raise NotImplementedError("ByteTrackTracker.update() 尚未实现")
+        super().__init__(_build_bytetrack, params=params)

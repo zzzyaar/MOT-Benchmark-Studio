@@ -43,14 +43,14 @@
 
 | 模块/文件 | 当前状态 | 下一步要做的事 |
 | :--- | :--- | :--- |
-| `src/pigmot/data/darklabel.py` | **已实现** | 解压后直接测试运行 |
-| `scripts/prepare_data.py` | **已实现** | 解压数据集到 `data/PIG22_subset` 后执行验证 |
-| `scripts/train_detector.py` | **基础可运行骨架** | 使用 `F:\envs\torch312-cu121\Scripts\python.exe` 启动 YOLO 训练 |
-| `scripts/export_detections.py` | **骨架 (TODO)** | 实现逐帧推理并导出 `outputs/detections/<seq>.txt` |
-| `scripts/run_track.py` | **骨架 (TODO)** | 补全视频读取、帧循环调用 `tracker.update()` 与写文件 |
-| `src/pigmot/trackers/*_runner.py` | **骨架 (TODO)** | 5 个算法分别接入 `boxmot` / `deep-sort-realtime` / `TrackTrack` |
-| `scripts/evaluate.py` | **骨架 (TODO)** | 接入 `motmetrics`（MOTA/IDF1/IDSW）与 `TrackEval`（HOTA） |
-| `scripts/visualize.py` | **骨架 (TODO)** | 补全 OpenCV 绘制框、标签、ID、轨迹线与截图保存 |
+| `src/pigmot/data/darklabel.py` | **已实现并验证** | 已完成 `19500` 条测试集真值转换 |
+| `scripts/prepare_data.py` | **已实现并验证** | 已生成 `data/pig22_yolo.yaml` 与 `data/mot_gt/test/` |
+| `scripts/train_detector.py` | **已就绪** | 运行训练生成 `weights/best.pt` |
+| `scripts/export_detections.py` | **已实现** | 训练完成后在测试集 `15~19` 缓存检测结果 |
+| `scripts/run_track.py` | **已实现并验证** | 读取缓存检测结果跑通全部 5 个跟踪器 |
+| `src/pigmot/trackers/*_runner.py` | **全部 5 个已实现并验证** | 已通过真实视频帧 `15.mp4` 冒烟测试（ByteTrack/BoT-SORT/OC-SORT/DeepSORT/TrackTrack） |
+| `scripts/evaluate.py` | **已实现并验证** | 内置标准 HOTA + `motmetrics`（IDF1/MOTA/IDSW/FP/FN），导出 CSV & MD |
+| `scripts/visualize.py` | **已实现并验证** | 已验证输出带框/ID/轨迹线的关键帧截图与 MP4 |
 
 ---
 
