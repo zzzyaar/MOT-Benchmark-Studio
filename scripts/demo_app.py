@@ -78,6 +78,8 @@ class PigDemoApp:
         self.id_history_counts: Dict[int, Counter] = defaultdict(Counter)
         self.id_last_cls: Dict[int, str] = {}
         self.current_photo = None
+        self.canvas_img_id = None
+        self.canvas_placeholder_id = None
 
         # Tk variables
         self.var_tracker = tk.StringVar(value=default_tracker)
@@ -128,16 +130,25 @@ class PigDemoApp:
         main_area = tk.Frame(self.root, bg="#0F172A", padx=10, pady=10)
         main_area.pack(fill=tk.BOTH, expand=True)
 
-        # Left video canvas
-        left_frame = tk.Frame(main_area, bg="#020617", bd=1, relief=tk.SOLID)
-        left_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 10))
-        self.canvas_label = tk.Label(left_frame, bg="#020617", text="等待加载视频或图像...", fg="#64748B", font=("Microsoft YaHei", 12))
-        self.canvas_label.pack(fill=tk.BOTH, expand=True)
-
-        # Right dashboard panel
-        right_panel = tk.Frame(main_area, bg="#1E293B", width=370, padx=12, pady=12)
+        # Right dashboard panel MUST be packed before left expand=True area so it keeps fixed width
+        right_panel = tk.Frame(main_area, bg="#1E293B", width=380, padx=12, pady=12)
         right_panel.pack(side=tk.RIGHT, fill=tk.Y)
         right_panel.pack_propagate(False)
+
+        # Left video canvas (fixed propagation + tk.Canvas prevents image resize feedback loop)
+        left_frame = tk.Frame(main_area, bg="#020617", bd=1, relief=tk.SOLID)
+        left_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 10))
+        left_frame.pack_propagate(False)
+        self.video_canvas = tk.Canvas(left_frame, bg="#020617", highlightthickness=0, bd=0)
+        self.video_canvas.pack(fill=tk.BOTH, expand=True)
+        self.canvas_placeholder_id = self.video_canvas.create_text(
+            460,
+            320,
+            text="等待加载视频或图像...",
+            fill="#64748B",
+            font=("Microsoft YaHei", 12),
+        )
+        self.video_canvas.bind("<Configure>", self._on_canvas_configure)
 
         def section_title(txt: str) -> None:
             tk.Label(right_panel, text=txt, bg="#1E293B", fg="#60A5FA", font=("Microsoft YaHei", 10, "bold"), anchor="w").pack(fill=tk.X, pady=(8, 4))
@@ -440,6 +451,12 @@ class PigDemoApp:
                 pass
         self.frame_queue.put(payload)
 
+    def _on_canvas_configure(self, event) -> None:
+        if self.canvas_placeholder_id is not None:
+            self.video_canvas.coords(self.canvas_placeholder_id, event.width // 2, event.height // 2)
+        if self.canvas_img_id is not None:
+            self.video_canvas.coords(self.canvas_img_id, event.width // 2, event.height // 2)
+
     def _poll_queue(self) -> None:
         try:
             item = self.frame_queue.get_nowait()
@@ -452,15 +469,26 @@ class PigDemoApp:
             for c in CLASSES:
                 self.var_cls_counts[c].set(str(item["cls_counts"].get(c, 0)))
 
-            # Resize preserving aspect ratio to canvas
-            cw = max(self.canvas_label.winfo_width(), 640)
-            ch = max(self.canvas_label.winfo_height(), 360)
+            # Resize preserving aspect ratio inside the fixed canvas bounds
+            cw = self.video_canvas.winfo_width()
+            ch = self.video_canvas.winfo_height()
+            if cw <= 1 or ch <= 1:
+                cw, ch = 900, 620
             h, w = self.latest_bgr.shape[:2]
             scale = min(cw / w, ch / h)
             nw, nh = max(1, int(w * scale)), max(1, int(h * scale))
             rgb = cv2.cvtColor(cv2.resize(self.latest_bgr, (nw, nh), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
             self.current_photo = ImageTk.PhotoImage(Image.fromarray(rgb))
-            self.canvas_label.config(image=self.current_photo, text="")
+            if self.canvas_placeholder_id is not None:
+                self.video_canvas.delete(self.canvas_placeholder_id)
+                self.canvas_placeholder_id = None
+            if self.canvas_img_id is None:
+                self.canvas_img_id = self.video_canvas.create_image(
+                    cw // 2, ch // 2, image=self.current_photo, anchor=tk.CENTER
+                )
+            else:
+                self.video_canvas.itemconfig(self.canvas_img_id, image=self.current_photo)
+                self.video_canvas.coords(self.canvas_img_id, cw // 2, ch // 2)
 
             # Refresh ID table every 3 frames
             if item["frame_idx"] % 3 == 1:
