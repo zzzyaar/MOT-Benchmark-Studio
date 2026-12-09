@@ -15,6 +15,9 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--imgsz", type=int, default=640)
+    parser.add_argument("--workers", type=int, default=0, help="0 avoids slow Windows DataLoader spawn")
+    parser.add_argument("--cache", type=str, default="ram", choices=["ram", "disk", "false"])
+    parser.add_argument("--patience", type=int, default=25)
     parser.add_argument("--device", type=str, default="0")
     parser.add_argument("--project", type=str, default="runs/detect")
     parser.add_argument("--name", type=str, default="pig22_yolo")
@@ -30,14 +33,18 @@ def main() -> None:
     if not args.data.exists():
         raise SystemExit(f"未找到 {args.data}，请先运行 python scripts/prepare_data.py")
 
+    cache_val = False if args.cache == "false" else args.cache
     model = YOLO(args.model)
     model.train(
         data=str(args.data),
         epochs=args.epochs,
         batch=args.batch,
         imgsz=args.imgsz,
+        workers=args.workers,
+        cache=cache_val,
+        patience=args.patience,
         device=args.device,
-        project=args.project,
+        project=str(Path(args.project).resolve()),
         name=args.name,
     )
     print("训练完成，请将最优权重 best.pt 复制到 weights/best.pt 供全组共用。")
