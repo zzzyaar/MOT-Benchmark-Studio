@@ -52,13 +52,16 @@
 
 ## 3. 快速开始（Quickstart）
 
-### 第一步：准备 Python 环境（推荐 Python 3.10）
-> 注意：本机系统默认 `python` 为 3.7.0，现代 `ultralytics` / `boxmot` 需要 **Python >= 3.9（建议 3.10）**。
+### 第一步：使用本机长期 GPU Python 环境（已配置好）
+> 本机已配置好独立通用环境 **`F:\envs\torch312-cu121`**（Python `3.12.14` + `torch 2.5.1+cu121` CUDA + `torchvision 0.20.1+cu121` + `ultralytics 8.4.231` + `boxmot 26.0.0` + `motmetrics 1.4.0`），以后其他作业或毕设也可直接复用。
 
 ```powershell
-conda create -n pigmot python=3.10 -y
-conda activate pigmot
-# 按本机显卡（RTX 3060 Laptop 6GB）安装 CUDA 版 PyTorch 后再装其余依赖：
+# 激活通用 GPU 环境（或直接用 F:\envs\torch312-cu121\Scripts\python.exe）
+F:\envs\torch312-cu121\Scripts\Activate.ps1
+```
+
+如果是在其他组员电脑上新配环境，建议创建 Python 3.10～3.12 虚拟环境并按 CUDA 安装 PyTorch 后执行：
+```powershell
 pip install -r requirements.txt
 ```
 

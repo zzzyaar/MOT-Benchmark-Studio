@@ -15,7 +15,10 @@
 
 ## 2. 本机已知环境与已排查的坑
 1. **硬件**：Windows 系统，NVIDIA GeForce RTX 3060 Laptop GPU（6 GB 显存），`batch=16`、`imgsz=640` 时如显存紧张请降至 `batch=8`。
-2. **Python 版本坑**：系统默认 PATH 中的 Python 为 `3.7.0`，不支持现代 `ultralytics` / `boxmot` / `TrackTrack`；**必须使用 Python 3.10 虚拟环境**。
+2. **Python 通用 GPU 环境（已配好）**：
+   - 本机长期通用环境路径：`F:\envs\torch312-cu121\Scripts\python.exe`（底层独立 Python 3.12.14 在 `F:\envs\python312\`）。
+   - 已安装并验证：`torch 2.5.1+cu121 (CUDA=True)`、`torchvision 0.20.1+cu121`、`ultralytics 8.4.231`、`boxmot 26.0.0`、`motmetrics 1.4.0`、`opencv-python 4.11.0`。
+   - 系统默认 PATH 中的 `python` 仍是 `3.7.0`，运行项目脚本时请务必使用 `F:\envs\torch312-cu121\Scripts\python.exe`（或先 `Activate.ps1`）。
 3. **数据集路径坑（已解决）**：
    - `PIG22_subset.rar\PIG22_subset.rar` 是唯一有效的完整数据集压缩包。
    - `新建文件夹\PIG22_subset.part1~3.rar` 全为 `0x00` 空字节无效文件，不可使用。
@@ -42,7 +45,7 @@
 | :--- | :--- | :--- |
 | `src/pigmot/data/darklabel.py` | **已实现** | 解压后直接测试运行 |
 | `scripts/prepare_data.py` | **已实现** | 解压数据集到 `data/PIG22_subset` 后执行验证 |
-| `scripts/train_detector.py` | **基础可运行骨架** | 配置 Python 3.10 环境后启动 YOLO 训练 |
+| `scripts/train_detector.py` | **基础可运行骨架** | 使用 `F:\envs\torch312-cu121\Scripts\python.exe` 启动 YOLO 训练 |
 | `scripts/export_detections.py` | **骨架 (TODO)** | 实现逐帧推理并导出 `outputs/detections/<seq>.txt` |
 | `scripts/run_track.py` | **骨架 (TODO)** | 补全视频读取、帧循环调用 `tracker.update()` 与写文件 |
 | `src/pigmot/trackers/*_runner.py` | **骨架 (TODO)** | 5 个算法分别接入 `boxmot` / `deep-sort-realtime` / `TrackTrack` |
@@ -57,7 +60,7 @@
 
 ```text
 请先阅读本仓库的 README.md、docs/HANDOFF.md 和 docs/PIPELINE.md。
-项目环境是 Windows + Python 3.10 + RTX 3060 6GB，数据集是 PIG22_subset（4类生猪行为 eat/lie/other/stand，测试集 15~19）。
+项目环境是 Windows + F:\envs\torch312-cu121\Scripts\python.exe (Python 3.12.14, torch 2.5.1+cu121) + RTX 3060 6GB，数据集是 PIG22_subset（4类生猪行为 eat/lie/other/stand，测试集 15~19）。
 不要改动 src/pigmot/trackers/base.py 的接口契约。
 我现在要实现/解决的具体问题是：
 [在这里写你的任务，例如：补全 scripts/evaluate.py，用 motmetrics 和 TrackEval 计算 HOTA/IDF1/MOTA/IDSW 并输出 Markdown 表格]
