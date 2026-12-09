@@ -163,7 +163,7 @@ class PigDemoApp:
 
         chk_row = tk.Frame(right_panel, bg="#1E293B")
         chk_row.pack(fill=tk.X, pady=2)
-        chk_cfg = dict(bg="#1E293B", fg="#CBD5E1", selectcolor="#0F172A", activebackground="#1E293B", font=("Microsoft YaHei", 8.5))
+        chk_cfg = dict(bg="#1E293B", fg="#CBD5E1", selectcolor="#0F172A", activebackground="#1E293B", font=("Microsoft YaHei", 9))
         tk.Checkbutton(chk_row, text="轨迹线", variable=self.var_show_trails, **chk_cfg).pack(side=tk.LEFT)
         tk.Checkbutton(chk_row, text="置信度", variable=self.var_show_conf, **chk_cfg).pack(side=tk.LEFT, padx=8)
         tk.Checkbutton(chk_row, text="循环播放", variable=self.var_loop, **chk_cfg).pack(side=tk.LEFT)
@@ -181,7 +181,7 @@ class PigDemoApp:
             col = idx % 2
             cell = tk.Frame(cls_grid, bg="#0F172A", pady=2)
             cell.grid(row=row, column=col, sticky="ew", padx=6)
-            tk.Label(cell, text=f"{CLASS_CN[cls_name]}:", bg="#0F172A", fg="#94A3B8", font=("Microsoft YaHei", 8.5)).pack(side=tk.LEFT)
+            tk.Label(cell, text=f"{CLASS_CN[cls_name]}:", bg="#0F172A", fg="#94A3B8", font=("Microsoft YaHei", 9)).pack(side=tk.LEFT)
             tk.Label(cell, textvariable=self.var_cls_counts[cls_name], bg="#0F172A", fg="#34D399", font=("Microsoft YaHei", 9, "bold")).pack(side=tk.LEFT, padx=4)
         cls_grid.columnconfigure(0, weight=1)
         cls_grid.columnconfigure(1, weight=1)
