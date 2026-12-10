@@ -12,9 +12,9 @@
 
 | 算法名称 | 代码模块 | 负责人 | HOTA(%) | IDF1(%) | MOTA(%) | IDSW | FP | FN | 状态 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **OC-SORT** | `src/pigmot/trackers/ocsort_runner.py` | **张言富** | **72.05** | **85.81** | **84.99** | 31 | 132 | **2764** | 已完成（综合第 1） |
-| **TrackTrack** | `src/pigmot/trackers/tracktrack_runner.py` | 待认领 | 71.39 | 84.83 | 84.26 | **22** | 126 | 2921 | 已完成（IDSW 最低） |
-| **BoT-SORT** | `src/pigmot/trackers/botsort_runner.py` | 待认领 | 69.48 | 81.89 | 80.18 | 33 | **95** | 3737 | 已完成（FP 最低） |
+| **OC-SORT** | `src/pigmot/trackers/ocsort_runner.py` | **张言富** | **72.05** | **85.81** | **84.99** | 31 | 132 | **2764** | 已完成 |
+| **TrackTrack** | `src/pigmot/trackers/tracktrack_runner.py` | 待认领 | 71.39 | 84.83 | 84.26 | **22** | 126 | 2921 | 已完成 |
+| **BoT-SORT** | `src/pigmot/trackers/botsort_runner.py` | 待认领 | 69.48 | 81.89 | 80.18 | 33 | **95** | 3737 | 已完成 |
 | **ByteTrack** | `src/pigmot/trackers/bytetrack_runner.py` | 待认领 | 67.83 | 81.53 | 81.32 | 48 | 358 | 3237 | 已完成 |
 | **DeepSORT** | `src/pigmot/trackers/deepsort_runner.py` | 待认领 | 62.90 | 72.66 | 83.11 | 176 | 345 | 2773 | 已完成 |
 
