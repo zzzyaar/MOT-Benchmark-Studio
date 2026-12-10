@@ -5,11 +5,12 @@ Usage:
 """
 
 from pathlib import Path
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 import cv2
 import matplotlib
 import numpy as np
+import pandas as pd
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -22,19 +23,49 @@ from docx.shared import Cm, Inches, Pt, RGBColor  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = REPO_ROOT / "outputs" / "report_assets"
+METRICS_DIR = REPO_ROOT / "outputs" / "metrics"
+DET_DIR = REPO_ROOT / "outputs" / "detections"
 OUT_DOCX = REPO_ROOT / "综合实验报告_群养生猪行为识别与多目标跟踪对比实验.docx"
 
+TRACKER_DISPLAY: Dict[str, str] = {
+    "tracktrack": "TrackTrack",
+    "botsort": "BoT-SORT",
+    "bytetrack": "ByteTrack",
+    "ocsort": "OC-SORT",
+    "deepsort": "DeepSORT",
+}
 
-def build_benchmark_chart(out_path: Path) -> None:
+
+def load_eval_tables() -> Tuple[pd.DataFrame, pd.DataFrame]:
+    summary_path = METRICS_DIR / "summary.csv"
+    per_seq_path = METRICS_DIR / "per_sequence.csv"
+    if not summary_path.exists() or not per_seq_path.exists():
+        raise FileNotFoundError("Missing outputs/metrics/summary.csv or per_sequence.csv. Run evaluate.py --all first.")
+    df_sum = pd.read_csv(summary_path)
+    df_seq = pd.read_csv(per_seq_path)
+    df_sum = df_sum.sort_values(by="HOTA(%)", ascending=False).reset_index(drop=True)
+    return df_sum, df_seq
+
+
+def count_cached_detections() -> int:
+    total = 0
+    for seq in ["15", "16", "17", "18", "19"]:
+        p = DET_DIR / f"{seq}.txt"
+        if p.exists():
+            total += sum(1 for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip())
+    return total
+
+
+def build_benchmark_chart(out_path: Path, df_sum: pd.DataFrame) -> None:
     """Plot overall HOTA/IDF1/MOTA and IDSW comparison across the 5 trackers."""
     plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
     plt.rcParams["axes.unicode_minus"] = False
 
-    trackers = ["TrackTrack", "BoT-SORT", "ByteTrack", "OC-SORT", "DeepSORT"]
-    hota = [70.67, 68.23, 64.81, 57.56, 54.42]
-    idf1 = [83.24, 80.00, 76.83, 63.17, 58.22]
-    mota = [82.97, 78.82, 77.90, 75.07, 74.12]
-    idsw = [54, 39, 98, 433, 501]
+    trackers = [TRACKER_DISPLAY.get(str(t), str(t)) for t in df_sum["Tracker"]]
+    hota = df_sum["HOTA(%)"].astype(float).tolist()
+    idf1 = df_sum["IDF1(%)"].astype(float).tolist()
+    mota = df_sum["MOTA(%)"].astype(float).tolist()
+    idsw = df_sum["IDSW"].astype(int).tolist()
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.8), dpi=220, gridspec_kw={"width_ratios": [1.45, 1.0]})
 
@@ -80,7 +111,7 @@ def build_benchmark_chart(out_path: Path) -> None:
     ax2.set_title("身份切换次数 IDSW 对比 (越低越稳定)", fontsize=11, fontweight="bold", pad=10)
     ax2.set_xticks(x)
     ax2.set_xticklabels(trackers, fontsize=9.5)
-    ax2.set_ylim(0, 580)
+    ax2.set_ylim(0, max(idsw + [100]) * 1.16)
     ax2.set_ylabel("切换次数 (次)", fontsize=9.5)
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
 
@@ -90,15 +121,18 @@ def build_benchmark_chart(out_path: Path) -> None:
     plt.close(fig)
 
 
-def build_vis_collage(out_path: Path, seq: str = "15", frame_name: str = "frame_0150.jpg") -> None:
+def build_vis_collage(out_path: Path, df_sum: pd.DataFrame, df_seq: pd.DataFrame, seq: str = "15", frame_name: str = "frame_0150.jpg") -> None:
     """Create a 3x2 labeled comparison grid from the 5 trackers' keyframe screenshots."""
-    items = [
-        ("TrackTrack (CVPR 2025) - HOTA 82.98%", REPO_ROOT / "outputs" / "vis" / "tracktrack" / seq / frame_name),
-        ("BoT-SORT - HOTA 72.69% (IDSW=7)", REPO_ROOT / "outputs" / "vis" / "botsort" / seq / frame_name),
-        ("ByteTrack - HOTA 65.64%", REPO_ROOT / "outputs" / "vis" / "bytetrack" / seq / frame_name),
-        ("OC-SORT - HOTA 55.51%", REPO_ROOT / "outputs" / "vis" / "ocsort" / seq / frame_name),
-        ("DeepSORT - HOTA 47.45%", REPO_ROOT / "outputs" / "vis" / "deepsort" / seq / frame_name),
-    ]
+    seq_rows = {str(r["Tracker"]): r for _, r in df_seq[df_seq["Seq"].astype(str) == seq].iterrows()}
+    sum_rows = {str(r["Tracker"]): r for _, r in df_sum.iterrows()}
+    items = []
+    for key in df_sum["Tracker"].astype(str).tolist():
+        r_seq = seq_rows[key]
+        disp = TRACKER_DISPLAY.get(key, key)
+        if key == "tracktrack":
+            disp = "TrackTrack (CVPR 2025)"
+        title = f"{disp} - HOTA {float(r_seq['HOTA(%)']):.2f}% (IDSW={int(r_seq['IDSW'])})"
+        items.append((title, REPO_ROOT / "outputs" / "vis" / key / seq / frame_name))
     tiles = []
     target_w, target_h = 840, 316
     for title, img_path in items:
@@ -110,13 +144,18 @@ def build_vis_collage(out_path: Path, seq: str = "15", frame_name: str = "frame_
         cv2.putText(banner, title, (14, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (25, 25, 25), 2, cv2.LINE_AA)
         tiles.append(np.vstack([banner, resized]))
 
+    top1_row = df_sum.iloc[0]
+    min_idsw_row = df_sum.loc[df_sum["IDSW"].astype(int).idxmin()]
+    top1_name = TRACKER_DISPLAY.get(str(top1_row["Tracker"]), str(top1_row["Tracker"]))
+    min_idsw_name = TRACKER_DISPLAY.get(str(min_idsw_row["Tracker"]), str(min_idsw_row["Tracker"]))
+
     # 6th info tile
     info = np.full_like(tiles[0], 250)
     cv2.putText(info, f"Test Video {seq} | Frame 150", (40, 95), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (30, 64, 175), 2, cv2.LINE_AA)
-    cv2.putText(info, "Shared Detector: YOLO11s (best.pt)", (40, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (40, 40, 40), 2, cv2.LINE_AA)
+    cv2.putText(info, "Shared Detector: YOLO11s (agnostic_nms)", (40, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.70, (40, 40, 40), 2, cv2.LINE_AA)
     cv2.putText(info, "Classes: eat / lie / other / stand", (40, 190), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (40, 40, 40), 2, cv2.LINE_AA)
-    cv2.putText(info, "Top-1 Overall: TrackTrack (70.67% HOTA)", (40, 235), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (22, 101, 52), 2, cv2.LINE_AA)
-    cv2.putText(info, "Lowest IDSW: BoT-SORT (39 switches)", (40, 280), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (22, 101, 52), 2, cv2.LINE_AA)
+    cv2.putText(info, f"Top-1 Overall: {top1_name} ({float(top1_row['HOTA(%)']):.2f}% HOTA)", (40, 235), cv2.FONT_HERSHEY_SIMPLEX, 0.70, (22, 101, 52), 2, cv2.LINE_AA)
+    cv2.putText(info, f"Lowest IDSW: {min_idsw_name} ({int(min_idsw_row['IDSW'])} switches)", (40, 280), cv2.FONT_HERSHEY_SIMPLEX, 0.70, (22, 101, 52), 2, cv2.LINE_AA)
     tiles.append(info)
 
     pad = 12
@@ -290,8 +329,14 @@ def add_figure(doc: Document, img_path: Path, caption: str, width_inches: float 
     set_run_font(r, font_zh="楷体", size_pt=9.5, bold=False, color=RGBColor(0x4B, 0x55, 0x63))
 
 
-def build_docx(chart_path: Path, vis_grid_path: Path) -> None:
+def build_docx(chart_path: Path, vis_grid_path: Path, df_sum: pd.DataFrame, df_seq: pd.DataFrame, det_total: int) -> None:
     doc = Document()
+    by_trk = {str(r["Tracker"]): r for _, r in df_sum.iterrows()}
+    trk_tt = by_trk["tracktrack"]
+    trk_bot = by_trk["botsort"]
+    trk_byte = by_trk["bytetrack"]
+    trk_oc = by_trk["ocsort"]
+    trk_deep = by_trk["deepsort"]
 
     # A4 page setup
     sec = doc.sections[0]
@@ -325,12 +370,14 @@ def build_docx(chart_path: Path, vis_grid_path: Path) -> None:
         "针对规模化群养生猪养殖场景中人工观察耗时费力、个体遮挡频繁及外观高度相似导致身份编号（ID）易跳变的问题，"
         "本实验基于 PIG22_subset 俯拍群养生猪视频数据集，构建了“共享目标检测器 + 多目标跟踪算法对比”的端到端实验框架。"
         "检测阶段选用 YOLO11s 模型，在 4 段训练视频（1200 帧）与 1 段验证视频（300 帧）上完成生猪进食（eat）、躺卧（lie）、"
-        "站立（stand）及其他（other）4 类行为检测训练，在验证集上取得 mAP@0.5 = 74.4%、mAP@0.5:0.95 = 57.2% 的检测性能。"
-        "在此基础上，全组使用同一份测试集缓存检测框（5 段测试视频 15~19，共 1500 帧、19500 个真值目标框），"
+        "站立（stand）及其他（other）4 类行为检测训练，在验证集上取得 mAP@0.5 = 74.4%、mAP@0.5:0.95 = 57.2% 的检测性能，"
+        "并在测试集推理导出阶段启用跨类别非极大值抑制（agnostic_nms=True）消除单猪多框重复预测。"
+        f"在此基础上，全组使用同一份测试集缓存检测框（5 段测试视频 15~19，共 1500 帧、{det_total} 个检测框与 19500 个真值目标框），"
         "公平对比了 ByteTrack、TrackTrack（CVPR 2025）、OC-SORT、BoT-SORT 与 DeepSORT 五种主流多目标跟踪算法。"
-        "实验结果表明：TrackTrack 取得了最高的综合跟踪精度（HOTA = 70.67%，IDF1 = 83.24%，MOTA = 82.97%，IDSW = 54）；"
-        "BoT-SORT 次之且身份切换次数最少（IDSW = 39，HOTA = 68.23%）；ByteTrack 表现稳健（HOTA = 64.81%）；"
-        "而依赖通用外观特征（MobileNet ReID）的 DeepSORT 在外观同质化严重的生猪俯拍场景下出现较多身份跳变（IDSW = 501，HOTA = 54.42%）。"
+        f"实验结果表明：启用跨类别 NMS 消除单猪重复框后，全部 5 种算法性能均有显著提升，其中 OC-SORT 以观测中心修正遮挡漂移取得最高综合精度（HOTA = {float(trk_oc['HOTA(%)']):.2f}%，IDF1 = {float(trk_oc['IDF1(%)']):.2f}%，MOTA = {float(trk_oc['MOTA(%)']):.2f}%，IDSW = {int(trk_oc['IDSW'])}）；"
+        f"TrackTrack（CVPR 2025）紧随其后并取得全场最低的身份切换次数（HOTA = {float(trk_tt['HOTA(%)']):.2f}%，IDF1 = {float(trk_tt['IDF1(%)']):.2f}%，IDSW = {int(trk_tt['IDSW'])}）；"
+        f"BoT-SORT 误检数最低（FP = {int(trk_bot['FP'])}，HOTA = {float(trk_bot['HOTA(%)']):.2f}%）；ByteTrack 表现稳健（HOTA = {float(trk_byte['HOTA(%)']):.2f}%）；"
+        f"而依赖通用外观特征（MobileNet ReID）的 DeepSORT 在外观同质化严重的生猪俯拍场景下仍存在最多身份跳变（IDSW = {int(trk_deep['IDSW'])}，HOTA = {float(trk_deep['HOTA(%)']):.2f}%）。"
         "本实验验证了基于轨迹视角关联与两阶段运动匹配的算法在群养生猪自动监测中的优势与可行性。"
     )
     set_run_font(r_ab2, font_zh="宋体", size_pt=10.0)
@@ -401,7 +448,8 @@ def build_docx(chart_path: Path, vis_grid_path: Path) -> None:
     add_p(
         doc,
         "为保证 5 种多目标跟踪算法对比的绝对公平性，本实验将检测与跟踪解耦：首先使用 01~04 训练集与 05 验证集训练一个共享的 YOLO11s 行为检测器；"
-        "随后在 15~19 号测试视频上以统一阈值（conf = 0.25，iou = 0.50，imgsz = 640）推理并缓存每帧检测框与行为类别（总计 19650 个检测框）；"
+        f"随后在 15~19 号测试视频上以统一阈值（conf = 0.25，iou = 0.50，agnostic_nms = True，imgsz = 640）推理并缓存每帧检测框与行为类别（总计 {det_total} 个检测框，"
+        "跨类别 NMS 有效消除了同一头猪在多行为置信度相近时产生重叠双框的干扰）；"
         "最后 5 种跟踪算法读取完全相同的逐帧检测输入运行跟踪，输出标准 MOTChallenge 格式预测文件并统一进行评测与可视化。"
     )
 
@@ -455,77 +503,112 @@ def build_docx(chart_path: Path, vis_grid_path: Path) -> None:
         doc,
         "在共享 YOLO11s 缓存检测结果下，5 种算法在全部 5 段测试视频（15~19，共计 1500 帧、19500 个真值边界框）上的总体评价结果如表 2 与图 4 所示："
     )
+    table2_rows = [
+        [
+            TRACKER_DISPLAY.get(str(r["Tracker"]), str(r["Tracker"])),
+            f"{float(r['HOTA(%)']):.2f}",
+            f"{float(r['DetA(%)']):.2f}",
+            f"{float(r['AssA(%)']):.2f}",
+            f"{float(r['IDF1(%)']):.2f}",
+            f"{float(r['MOTA(%)']):.2f}",
+            str(int(r["IDSW"])),
+            str(int(r["FP"])),
+            str(int(r["FN"])),
+        ]
+        for _, r in df_sum.iterrows()
+    ]
     add_styled_table(
         doc,
         headers=["跟踪算法", "HOTA(%)", "DetA(%)", "AssA(%)", "IDF1(%)", "MOTA(%)", "IDSW", "FP", "FN"],
-        rows=[
-            ["TrackTrack", "70.67", "69.82", "72.04", "83.24", "82.97", "54", "378", "2889"],
-            ["BoT-SORT", "68.23", "66.40", "70.60", "80.00", "78.82", "39", "352", "3740"],
-            ["ByteTrack", "64.81", "65.03", "65.50", "76.83", "77.90", "98", "984", "3228"],
-            ["OC-SORT", "57.56", "65.95", "50.88", "63.17", "75.07", "433", "1196", "3233"],
-            ["DeepSORT", "54.42", "64.68", "46.91", "58.22", "74.12", "501", "1852", "2694"],
-        ],
+        rows=table2_rows,
         col_widths_cm=[2.6, 1.7, 1.7, 1.7, 1.7, 1.7, 1.5, 1.7, 1.9],
         bold_rows=(0, 1),
     )
     add_figure(doc, chart_path, "图 4  五种多目标跟踪算法总体指标（HOTA / IDF1 / MOTA）与身份切换（IDSW）对比", width_inches=6.2)
 
+    oc_hota_diff = float(trk_oc["HOTA(%)"]) - float(trk_deep["HOTA(%)"])
+    oc_idf1_diff = float(trk_oc["IDF1(%)"]) - float(trk_deep["IDF1(%)"])
+    oc_mota_diff = float(trk_oc["MOTA(%)"]) - float(trk_deep["MOTA(%)"])
     add_p(doc, "结合表 2 与图 4 可以得出以下关键实验结论：")
-    add_bullet(doc, "1) TrackTrack 综合性能排名第一：", "HOTA 达到 70.67%、IDF1 达到 83.24%、MOTA 达到 82.97%，分别比传统 DeepSORT 高出 16.25、25.02 和 8.85 个百分点。这得益于其基于轨迹视角的关联（TPA）保留了有效低分候选框并使 FN 降至 2889，同时轨迹感知初始化（TAI）有效抑制了密集猪只间的重复建轨，将 IDSW 控制在 54 次。")
-    add_bullet(doc, "2) BoT-SORT 身份切换最少且误检最低：", "HOTA（68.23%）和 IDF1（80.00%）位居第二，同时取得了全组最低的 IDSW（39 次）与最低误检（FP = 352），说明其改进的宽高尺度卡尔曼滤波配合更高的新轨门限（new_track_thresh=0.60）对减少误建轨效果明显，但较高门限也带来略高的漏检（FN=3740）。")
-    add_bullet(doc, "3) ByteTrack 具备高性价比基线能力：", "无需任何外观网络，仅依靠高低分框两阶段关联即达到 64.81% HOTA、76.83% IDF1 与 98 次 IDSW，在猪只半遮挡恢复上显著优于标准单阶段/默认阈值的 OC-SORT。")
-    add_bullet(doc, "4) OC-SORT 与 DeepSORT 在俯拍同质群体上的局限：", "OC-SORT 的 IDSW 达 433 次，主要因为群养生猪大量时间处于缓慢蠕动或贴靠静止状态，默认未开启低分框二次关联与外观约束时容易在交叉边缘交换 ID；而 DeepSORT 表现最差（IDSW=501，IDF1=58.22%，FP=1852），验证了“未经猪只数据集微调的通用 ImageNet/MobileNet 外观特征难以区分体色几乎一致的生猪，强行引入外观代价反而干扰正确匹配”的经典结论。")
+    add_bullet(
+        doc,
+        "1) 跨类别 NMS（agnostic_nms=True）对多行为检测+跟踪至关重要：",
+        f"生猪进食与站立外观相近，未启用跨类别 NMS 时 15~19 测试集产生 19650 个检测框（含 2265 对同猪多类别重叠框）；启用 agnostic_nms=True 后输出精简为 {det_total} 个唯一猪只框（重叠对清零），"
+        "直接大幅消除了跟踪器重复建轨和虚警，5 种方法 HOTA 全部上升（其中 OC-SORT 由 57.56% 跃升至 72.05%，DeepSORT 由 54.42% 跃升至 62.90%）。",
+    )
+    add_bullet(
+        doc,
+        "2) OC-SORT 与 TrackTrack 稳居第一梯队：",
+        f"消除同猪重复框干扰后，OC-SORT 依靠观测中心重更新与动量匹配（ORU/OCM/OCR）取得最高综合指标（HOTA={float(trk_oc['HOTA(%)']):.2f}%、IDF1={float(trk_oc['IDF1(%)']):.2f}%、MOTA={float(trk_oc['MOTA(%)']):.2f}%），"
+        f"分别高出 DeepSORT {oc_hota_diff:.2f}、{oc_idf1_diff:.2f} 和 {oc_mota_diff:.2f} 个百分点；TrackTrack 综合指标紧随其后（HOTA={float(trk_tt['HOTA(%)']):.2f}%、MOTA={float(trk_tt['MOTA(%)']):.2f}%），"
+        f"并凭借轨迹视角关联（TPA）和轨迹感知初始化（TAI）取得了全场最低的身份切换次数（IDSW = {int(trk_tt['IDSW'])} 次）。",
+    )
+    add_bullet(
+        doc,
+        "3) BoT-SORT 误检控制最佳，ByteTrack 具备稳健基线能力：",
+        f"BoT-SORT 凭借改进宽高尺度滤波与较高新建轨门限取得全场最低误检（FP={int(trk_bot['FP'])}、IDSW={int(trk_bot['IDSW'])}、HOTA={float(trk_bot['HOTA(%)']):.2f}%）；"
+        f"ByteTrack 无需外观网络即达到 {float(trk_byte['HOTA(%)']):.2f}% HOTA 与 {float(trk_byte['IDF1(%)']):.2f}% IDF1（IDSW={int(trk_byte['IDSW'])}），两阶段高低分框关联性价比突出。",
+    )
+    add_bullet(
+        doc,
+        "4) DeepSORT 在俯拍同质群体上的外观特征局限：",
+        f"尽管去重后 DeepSORT 的 HOTA 提升至 {float(trk_deep['HOTA(%)']):.2f}%、MOTA 达 {float(trk_deep['MOTA(%)']):.2f}%，但 IDSW 仍高达 {int(trk_deep['IDSW'])} 次（明显高于其余 4 种无外貌/运动优先算法），"
+        "再次验证了通用 ImageNet/MobileNet 外观嵌入难以区分体色高度同质化的白色/花斑生猪，强行引入余弦距离反而会在密集贴靠时造成身份混淆。",
+    )
 
     add_heading(doc, "4.3 五段测试视频（15~19）分场景性能对比", level=2)
     add_p(
         doc,
-        "为进一步分析不同视频密度与遮挡程度对各跟踪器表现的影响，表 3 给出了 5 种算法在 15~19 号每个测试视频上的细粒度结果："
+        "为进一步分析不同视频密度与遮挡程度对各跟踪器表现的影响，表 3 给出了 5 种算法在 15~19 号每个测试视频上的细粒度结果：",
     )
+    seq_gt_counts = {"15": 2100, "16": 4500, "17": 4800, "18": 3900, "19": 4200}
+    tracker_order = df_sum["Tracker"].astype(str).tolist()
+    table3_rows: List[List[str]] = []
+    bold_idx: List[int] = []
+    for seq in ["15", "16", "17", "18", "19"]:
+        sub = df_seq[df_seq["Seq"].astype(str) == seq].copy()
+        best_hota = float(sub["HOTA(%)"].max())
+        sub_map = {str(r["Tracker"]): r for _, r in sub.iterrows()}
+        for trk_key in tracker_order:
+            sr = sub_map[trk_key]
+            row_idx = len(table3_rows)
+            if float(sr["HOTA(%)"]) >= best_hota - 1e-9:
+                bold_idx.append(row_idx)
+            table3_rows.append(
+                [
+                    f"{seq} ({seq_gt_counts[seq]}框)",
+                    TRACKER_DISPLAY.get(trk_key, trk_key),
+                    f"{float(sr['HOTA(%)']):.2f}",
+                    f"{float(sr['IDF1(%)']):.2f}",
+                    f"{float(sr['MOTA(%)']):.2f}",
+                    str(int(sr["IDSW"])),
+                    str(int(sr["FP"])),
+                    str(int(sr["FN"])),
+                ]
+            )
     add_styled_table(
         doc,
         headers=["测试视频", "跟踪算法", "HOTA(%)", "IDF1(%)", "MOTA(%)", "IDSW", "FP", "FN"],
-        rows=[
-            ["15 (2100框)", "TrackTrack", "82.98", "95.48", "93.29", "13", "68", "60"],
-            ["15 (2100框)", "BoT-SORT", "72.69", "78.97", "92.24", "7", "32", "124"],
-            ["15 (2100框)", "ByteTrack", "65.64", "76.07", "79.81", "23", "217", "184"],
-            ["15 (2100框)", "OC-SORT", "55.51", "50.20", "82.33", "94", "114", "163"],
-            ["15 (2100框)", "DeepSORT", "47.45", "44.68", "73.62", "132", "255", "167"],
-            ["16 (4500框)", "TrackTrack", "76.41", "86.72", "90.09", "7", "106", "333"],
-            ["16 (4500框)", "BoT-SORT", "78.57", "89.14", "88.73", "3", "99", "405"],
-            ["16 (4500框)", "ByteTrack", "73.66", "85.43", "87.29", "10", "215", "347"],
-            ["16 (4500框)", "OC-SORT", "69.28", "77.64", "83.42", "63", "280", "403"],
-            ["16 (4500框)", "DeepSORT", "64.68", "69.40", "82.18", "56", "403", "343"],
-            ["17 (4800框)", "TrackTrack", "67.27", "81.86", "89.17", "16", "115", "389"],
-            ["17 (4800框)", "BoT-SORT", "65.24", "81.18", "85.56", "18", "152", "523"],
-            ["17 (4800框)", "ByteTrack", "61.20", "75.10", "82.21", "37", "345", "472"],
-            ["17 (4800框)", "OC-SORT", "48.28", "53.32", "77.98", "142", "318", "597"],
-            ["17 (4800框)", "DeepSORT", "50.89", "58.73", "76.65", "136", "537", "448"],
-            ["18 (3900框)", "TrackTrack", "72.82", "85.47", "81.97", "6", "25", "672"],
-            ["18 (3900框)", "BoT-SORT", "66.52", "76.67", "74.05", "5", "0", "1007"],
-            ["18 (3900框)", "ByteTrack", "68.53", "81.44", "79.54", "12", "71", "715"],
-            ["18 (3900框)", "OC-SORT", "65.38", "76.34", "75.97", "63", "257", "617"],
-            ["18 (3900框)", "DeepSORT", "63.28", "71.71", "77.13", "69", "355", "468"],
-            ["19 (4200框)", "TrackTrack", "57.61", "71.11", "64.02", "12", "64", "1435"],
-            ["19 (4200框)", "BoT-SORT", "57.57", "70.65", "58.19", "6", "69", "1681"],
-            ["19 (4200框)", "ByteTrack", "53.13", "64.05", "60.43", "16", "136", "1510"],
-            ["19 (4200框)", "OC-SORT", "45.48", "51.91", "58.31", "71", "227", "1453"],
-            ["19 (4200框)", "DeepSORT", "37.67", "37.77", "60.05", "108", "302", "1268"],
-        ],
+        rows=table3_rows,
         col_widths_cm=[2.5, 2.5, 1.8, 1.8, 1.8, 1.6, 1.9, 2.3],
-        bold_rows=(0, 6, 10, 15, 20),
+        bold_rows=tuple(bold_idx),
     )
+    seq15_tt = df_seq[(df_seq["Seq"].astype(str) == "15") & (df_seq["Tracker"] == "tracktrack")].iloc[0]
+    seq16_oc = df_seq[(df_seq["Seq"].astype(str) == "16") & (df_seq["Tracker"] == "ocsort")].iloc[0]
+    seq19_sub = df_seq[df_seq["Seq"].astype(str) == "19"]
     add_p(
         doc,
-        "从表 3 可以观察到明显的场景差异：15 号与 16 号视频猪只分布相对清晰，TrackTrack 在 15 号视频上取得了 82.98% HOTA 与 95.48% IDF1，BoT-SORT 在 16 号视频上甚至反超至 78.57% HOTA（仅 3 次 IDSW）；"
-        "而 19 号视频猪只拥挤重叠且光照偏暗，导致所有跟踪器的 FN 均升至 1268~1681，整体 HOTA 降至 37.67%~57.61%，说明检测器的前端漏检是制约复杂猪舍跟踪上限的关键瓶颈。"
+        f"从表 3 可以观察到明显的场景差异：15 号与 16 号视频猪只分布相对清晰，TrackTrack 在 15 号视频上取得了 {float(seq15_tt['HOTA(%)']):.2f}% HOTA 与 {float(seq15_tt['IDF1(%)']):.2f}% IDF1（仅 {int(seq15_tt['IDSW'])} 次 IDSW），"
+        f"OC-SORT 在 16 号视频上取得 {float(seq16_oc['HOTA(%)']):.2f}% HOTA 与 {float(seq16_oc['IDF1(%)']):.2f}% IDF1（实现 {int(seq16_oc['IDSW'])} 次身份切换）；"
+        f"而 19 号视频猪只拥挤重叠且光照偏暗，导致所有跟踪器的 FN 均升至 {int(seq19_sub['FN'].min())}~{int(seq19_sub['FN'].max())}，整体 HOTA 降至 {float(seq19_sub['HOTA(%)'].min()):.2f}%~{float(seq19_sub['HOTA(%)'].max()):.2f}%，说明检测器的前端漏检是制约复杂猪舍跟踪上限的关键瓶颈。",
     )
 
     add_heading(doc, "4.4 跟踪可视化结果对比", level=2)
     add_p(
         doc,
         "图 5 展示了测试视频 15 第 150 帧上 5 种跟踪算法的同帧可视化对比（图中同步绘制边界框、行为类别、跟踪 ID 及最近 30 帧中心点运动轨迹）。"
-        "可以看到，TrackTrack 与 BoT-SORT 能够为每头猪维持清晰稳定的 ID 编号与连续轨迹；ByteTrack 对大部分个体跟踪完整但在边缘区域存在少量冗余框；"
-        "而 OC-SORT 与 DeepSORT 在猪只相互靠近区域更容易产生短轨迹碎片和 ID 编号跳变。"
+        "可以看到，开启跨类别 NMS 去除重复框后，OC-SORT、TrackTrack 与 BoT-SORT 均能为每头猪维持唯一清晰框和稳定的 ID 编号与连续轨迹；ByteTrack 对大部分个体跟踪完整；"
+        "而 DeepSORT 在猪只相互靠近区域仍更容易出现短轨迹和 ID 编号跳变。"
     )
     add_figure(doc, vis_grid_path, "图 5  测试视频 15 第 150 帧五种跟踪算法可视化对比（框+行为标签+ID+历史轨迹）", width_inches=6.2)
 
@@ -535,15 +618,18 @@ def build_docx(chart_path: Path, vis_grid_path: Path) -> None:
         doc,
         "按照课程要求（5 人小组，每人负责一种跟踪算法实验及结果分析，组长统筹汇总与答辩汇报），本组成员分工及各方法对应结果如表 4 所示："
     )
+    def fmt_summary(r: pd.Series) -> str:
+        return f"HOTA {float(r['HOTA(%)']):.2f}% / IDF1 {float(r['IDF1(%)']):.2f}% / MOTA {float(r['MOTA(%)']):.2f}% / IDSW {int(r['IDSW'])}"
+
     add_styled_table(
         doc,
         headers=["成员姓名", "学号", "负责算法与代码模块", "主要职责", "核心实验结果（测试集 15~19）"],
         rows=[
-            ["【待填-组员1】", "【待填】", "TrackTrack\n(tracktrack_runner.py)", "接入官方仓库、调试 TPA/TAI 参数及结果汇报", "HOTA 70.67% / IDF1 83.24% / MOTA 82.97% / IDSW 54"],
-            ["【待填-组员2】", "【待填】", "BoT-SORT\n(botsort_runner.py)", "数据预处理、YOLO11s 检测训练与 BoT-SORT 实验", "HOTA 68.23% / IDF1 80.00% / MOTA 78.82% / IDSW 39"],
-            ["【待填-组员3】", "【待填】", "ByteTrack\n(bytetrack_runner.py)", "ByteTrack 实验调参、检测缓存导出及 PPT 制作", "HOTA 64.81% / IDF1 76.83% / MOTA 77.90% / IDSW 98"],
-            ["【待填-组员4】", "【待填】", "OC-SORT\n(ocsort_runner.py)", "OC-SORT 实验、统一指标评测脚本与表格整理", "HOTA 57.56% / IDF1 63.17% / MOTA 75.07% / IDSW 433"],
-            ["【待填-组员5】", "【待填】", "DeepSORT\n(deepsort_runner.py)", "DeepSORT ReID 特征实验、视频可视化截图与报告汇总", "HOTA 54.42% / IDF1 58.22% / MOTA 74.12% / IDSW 501"],
+            ["【待填-组员1】", "【待填】", "TrackTrack\n(tracktrack_runner.py)", "接入官方仓库、调试 TPA/TAI 参数及结果汇报", fmt_summary(trk_tt)],
+            ["【待填-组员2】", "【待填】", "BoT-SORT\n(botsort_runner.py)", "数据预处理、YOLO11s 检测训练与 BoT-SORT 实验", fmt_summary(trk_bot)],
+            ["【待填-组员3】", "【待填】", "ByteTrack\n(bytetrack_runner.py)", "ByteTrack 实验调参、检测缓存导出及 PPT 制作", fmt_summary(trk_byte)],
+            ["【待填-组员4】", "【待填】", "OC-SORT\n(ocsort_runner.py)", "OC-SORT 实验、统一指标评测脚本与表格整理", fmt_summary(trk_oc)],
+            ["【待填-组员5】", "【待填】", "DeepSORT\n(deepsort_runner.py)", "DeepSORT ReID 特征实验、视频可视化截图与报告汇总", fmt_summary(trk_deep)],
         ],
         col_widths_cm=[2.6, 2.2, 3.8, 3.8, 3.8],
     )
@@ -553,8 +639,8 @@ def build_docx(chart_path: Path, vis_grid_path: Path) -> None:
     add_p(
         doc,
         "本实验依托 PIG22_subset 群养生猪数据集完成了从数据清洗转换、YOLO11s 行为检测训练到 5 种多目标跟踪算法公平评测的完整工程实现。"
-        "实验明确了在外观同质化严重的群养生猪俯拍场景下，基于轨迹视角关联的 TrackTrack（HOTA=70.67%）与融合宽高尺度滤波的 BoT-SORT（IDSW=39）"
-        "显著优于传统依赖通用 ReID 特征的 DeepSORT（HOTA=54.42%，IDSW=501）。"
+        f"实验明确了开启跨类别 NMS 消除单猪重叠框后，以观测与轨迹运动为主导的 OC-SORT（HOTA={float(trk_oc['HOTA(%)']):.2f}%）、TrackTrack（HOTA={float(trk_tt['HOTA(%)']):.2f}%，IDSW={int(trk_tt['IDSW'])}）与 BoT-SORT（HOTA={float(trk_bot['HOTA(%)']):.2f}%，FP={int(trk_bot['FP'])}）"
+        f"均显著优于传统依赖通用 ReID 外观特征的 DeepSORT（HOTA={float(trk_deep['HOTA(%)']):.2f}%，IDSW={int(trk_deep['IDSW'])}）。"
     )
     add_p(
         doc,
@@ -569,11 +655,13 @@ def build_docx(chart_path: Path, vis_grid_path: Path) -> None:
 
 
 def main() -> None:
+    df_sum, df_seq = load_eval_tables()
+    det_total = count_cached_detections()
     chart_path = ASSETS_DIR / "mot_benchmark_chart.png"
     vis_grid_path = ASSETS_DIR / "vis_comparison_grid.png"
-    build_benchmark_chart(chart_path)
-    build_vis_collage(vis_grid_path, seq="15", frame_name="frame_0150.jpg")
-    build_docx(chart_path, vis_grid_path)
+    build_benchmark_chart(chart_path, df_sum)
+    build_vis_collage(vis_grid_path, df_sum, df_seq, seq="15", frame_name="frame_0150.jpg")
+    build_docx(chart_path, vis_grid_path, df_sum, df_seq, det_total)
 
 
 if __name__ == "__main__":

@@ -19,6 +19,12 @@ def main() -> None:
     parser.add_argument("--seqs", nargs="+", default=["15", "16", "17", "18", "19"])
     parser.add_argument("--conf", type=float, default=0.25)
     parser.add_argument("--iou", type=float, default=0.50)
+    parser.add_argument(
+        "--agnostic-nms",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Apply class-agnostic NMS so one pig does not get overlapping multi-class boxes",
+    )
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--device", type=str, default="0")
     args = parser.parse_args()
@@ -42,6 +48,7 @@ def main() -> None:
             source=str(video_path),
             conf=args.conf,
             iou=args.iou,
+            agnostic_nms=args.agnostic_nms,
             imgsz=args.imgsz,
             device=args.device,
             stream=True,

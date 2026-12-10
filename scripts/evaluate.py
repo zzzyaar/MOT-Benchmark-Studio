@@ -227,16 +227,38 @@ def evaluate_tracker(
     overall = summary.loc["OVERALL"]
     hota, deta, assa = compute_hota_for_sequences(gt_seq_maps, pred_seq_maps)
 
+    per_seq_rows: List[Dict[str, object]] = []
+    for i, seq in enumerate(seqs):
+        s_row = summary.loc[seq]
+        s_hota, s_deta, s_assa = compute_hota_for_sequences([gt_seq_maps[i]], [pred_seq_maps[i]])
+        per_seq_rows.append(
+            {
+                "Seq": seq,
+                "Tracker": tracker,
+                "HOTA(%)": round(s_hota * 100.0, 2),
+                "DetA(%)": round(s_deta * 100.0, 2),
+                "AssA(%)": round(s_assa * 100.0, 2),
+                "IDF1(%)": round(float(s_row["idf1"]) * 100.0, 2),
+                "MOTA(%)": round(float(s_row["mota"]) * 100.0, 2),
+                "IDSW": int(s_row["num_switches"]),
+                "FP": int(s_row["num_false_positives"]),
+                "FN": int(s_row["num_misses"]),
+            }
+        )
+
     return {
-        "Tracker": tracker,
-        "HOTA(%)": round(hota * 100.0, 2),
-        "DetA(%)": round(deta * 100.0, 2),
-        "AssA(%)": round(assa * 100.0, 2),
-        "IDF1(%)": round(float(overall["idf1"]) * 100.0, 2),
-        "MOTA(%)": round(float(overall["mota"]) * 100.0, 2),
-        "IDSW": int(overall["num_switches"]),
-        "FP": int(overall["num_false_positives"]),
-        "FN": int(overall["num_misses"]),
+        "overall": {
+            "Tracker": tracker,
+            "HOTA(%)": round(hota * 100.0, 2),
+            "DetA(%)": round(deta * 100.0, 2),
+            "AssA(%)": round(assa * 100.0, 2),
+            "IDF1(%)": round(float(overall["idf1"]) * 100.0, 2),
+            "MOTA(%)": round(float(overall["mota"]) * 100.0, 2),
+            "IDSW": int(overall["num_switches"]),
+            "FP": int(overall["num_false_positives"]),
+            "FN": int(overall["num_misses"]),
+        },
+        "per_seq": per_seq_rows,
     }
 
 
@@ -260,15 +282,20 @@ def main() -> None:
     else:
         parser.error("请指定 --tracker <name> 或 --all")
 
-    rows = [
+    eval_results = [
         evaluate_tracker(t, args.seqs, args.gt_dir, args.tracks_dir, args.iou_thres)
         for t in targets
     ]
+    rows = [res["overall"] for res in eval_results]
+    per_seq_rows = [row for res in eval_results for row in res["per_seq"]]
     df = pd.DataFrame(rows)
+    df_seq = pd.DataFrame(per_seq_rows)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = args.out_dir / "summary.csv"
+    seq_csv_path = args.out_dir / "per_sequence.csv"
     md_path = args.out_dir / "summary.md"
     df.to_csv(csv_path, index=False, encoding="utf-8-sig")
+    df_seq.to_csv(seq_csv_path, index=False, encoding="utf-8-sig")
 
     headers = list(df.columns)
     md_lines = [

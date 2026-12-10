@@ -24,6 +24,7 @@ detector:
   batch: 16                  # RTX 3060 6GB 建议 8 或 16
   conf_thres: 0.25
   iou_thres: 0.50
+  agnostic_nms: true
   device: "0"
 
 tracking:
