@@ -10,45 +10,28 @@ __pycache__/
 venv/
 env/
 
-# Large datasets, archives, videos, images (DO NOT COMMIT)
+# Multi-GB raw archives & extracted training frames (exceed GitHub 100MB/file or repo limits; weights/best.pt already included)
 /PIG22_subset.rar/
 /PIG22_subset/
 /新建文件夹/
-/data/
-/third_party/
 *.rar
 *.zip
 *.7z
 *.tar
 *.gz
-*.mp4
-*.avi
-*.mov
-*.mkv
-*.jpg
-*.jpeg
-*.png
-*.bmp
+/data/yolo/
+/data/PIG22_subset/images/
+/data/PIG22_subset/labels/
+/data/PIG22_subset/videos/train/
 
-# Reference PDFs / Office docs (keep repo lightweight; local only)
-*.pdf
-*.pptx
-*.ppt
-*.docx
-*.doc
-*.xlsx
+# Redundant intermediate training checkpoints / smoke tests (best.pt is tracked in weights/)
+/runs/detect/pig22_fast_smoke/
+/runs/detect/runs/
+/runs/detect/pig22_yolo/weights/
 
-# Model weights & training runs
-weights/
-runs/
-*.pt
-*.pth
-*.onnx
-*.engine
-
-# Generated tracking outputs & visualizations
-outputs/*
-!outputs/.gitkeep
+# Runtime temporary web-demo caches & user uploads
+outputs/demo_runs/
+outputs/demo_uploads/
 
 # IDE / OS
 .vscode/

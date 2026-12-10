@@ -1,0 +1,4 @@
+eat
+lie
+other
+stand

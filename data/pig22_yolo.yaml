@@ -1,0 +1,9 @@
+path: F:/mydecpan/Desktop/大数据/综合实验/data/yolo
+train: images/train
+val: images/val
+
+names:
+  0: eat
+  1: lie
+  2: other
+  3: stand
