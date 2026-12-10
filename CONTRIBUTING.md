@@ -2,12 +2,12 @@
 
 为避免多人同时改代码发生冲突，也避免把几个 GB 的数据集和模型权重推到 Git 仓库里，请全组遵守以下规则：
 
-## 1. 严禁提交的文件（已配置在 `.gitignore`）
-- 数据集压缩包与解压目录（`PIG22_subset.rar/`、`data/`、`*.rar`、`*.mp4`、`*.jpg`）
-- 训练权重与输出缓存（`weights/`、`runs/`、`outputs/`、`*.pt`、`*.pth`）
-- 参考 PDF / PPT / Word（`*.pdf`、`*.pptx`、`*.docx`，组内用群文件共享即可）
+## 1. 不纳入 Git 追踪的超大临时文件（已配置在 `.gitignore`）
+- 原始数据集压缩包与分卷（`PIG22_subset.rar/`、`新建文件夹/`、`*.rar`、`*.zip` —— 超过 GitHub 单文件 `100 MB` 上限）
+- 训练集视频与抽帧图片缓存（`data/yolo/`、`data/PIG22_subset/images/`、`data/PIG22_subset/labels/`、`data/PIG22_subset/videos/train/`）
+- 训练冗余中间权重与 Web 演示运行时缓存（`runs/detect/pig22_yolo/weights/`、`outputs/demo_runs/`、`outputs/demo_uploads/`）
 
-> 每个人只需要把各自负责的**代码修改**、**参数配置**和（如需汇总）**最终指标 Markdown/CSV 表格**提交到仓库。
+> 已完成训练的 `weights/best.pt`、测试集 `15~19` 视频与真值、`outputs/` 评测图表与对比视频、`third_party/TrackTrack/` 及 Word 报告均**已纳入本仓库**，队友 `git clone` 后可直接运行演示平台与评估脚本。日常开发仍只提交各自代码与配置修改即可。
 
 ---
 

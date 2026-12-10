@@ -1,22 +1,24 @@
-# PIG22 群养生猪行为检测与多目标跟踪对比实验
+# MOT-Benchmark-Studio（多目标跟踪算法对比实验平台）
 
-《农业大数据分析》第 16 周综合实验代码框架（5 人小组协作版）。
+《农业大数据分析》第 16 周综合实验代码仓库、全套评测结果与离线可视化对比平台（当前内置并评测 `PIG22_subset` 群养生猪行为检测与跟踪基准数据集，跟踪框架本身类别无关、可扩展至其他视频与目标）。
 
-> 课程详细要求与老师原话汇总见 [综合实验说明与文件清单.md](综合实验说明与文件清单.md)。
+> 课程详细要求与老师原话汇总见 [综合实验说明与文件清单.md](综合实验说明与文件清单.md)，5 种跟踪器调参记录见 [docs/TRACKER_NOTES.md](docs/TRACKER_NOTES.md)。
 
 ---
 
-## 1. 小组分工（5人每人1种跟踪算法）
+## 1. 小组分工与实测结果总览（5人每人1种跟踪算法）
 
-| 算法名称 | 代码模块（个人负责文件） | 分支名建议 | 负责人 | 状态 |
-| :--- | :--- | :--- | :--- | :--- |
-| **ByteTrack** | `src/pigmot/trackers/bytetrack_runner.py` | `feat/bytetrack` | 待定 | 骨架待实现 |
-| **TrackTrack** | `src/pigmot/trackers/tracktrack_runner.py` | `feat/tracktrack` | 待定 | 骨架待实现 |
-| **OC-SORT** | `src/pigmot/trackers/ocsort_runner.py` | `feat/ocsort` | 待定 | 骨架待实现 |
-| **BoT-SORT** | `src/pigmot/trackers/botsort_runner.py` | `feat/botsort` | 待定 | 骨架待实现 |
-| **DeepSORT** | `src/pigmot/trackers/deepsort_runner.py` | `feat/deepsort` | 待定 | 骨架待实现 |
+在共享检测器 `YOLO11s`（`weights/best.pt`，验证集 `mAP@50 = 74.4%`、`mAP@50:95 = 57.2%`；测试推理开启 `agnostic_nms=True` 消除单目标多类别重叠框，共 `17,452` 框）输入下，测试集 `15~19`（共 `1,500` 帧、`19,500` 个 GT 框）对比结果如下：
 
-> 公共模块（检测器训练、数据转换、统一评测与可视化）由组长或指定同学先在 `main` 跑通，随后全组共用同一份检测结果分别跑各自负责的跟踪器，确保变量唯一、对比公平。
+| 算法名称 | 代码模块 | 负责人 | HOTA(%) | IDF1(%) | MOTA(%) | IDSW | FP | FN | 状态 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **OC-SORT** | `src/pigmot/trackers/ocsort_runner.py` | **张言富** | **72.05** | **85.81** | **84.99** | 31 | 132 | **2764** | 已完成（综合第 1） |
+| **TrackTrack** | `src/pigmot/trackers/tracktrack_runner.py` | 待认领 | 71.39 | 84.83 | 84.26 | **22** | 126 | 2921 | 已完成（IDSW 最低） |
+| **BoT-SORT** | `src/pigmot/trackers/botsort_runner.py` | 待认领 | 69.48 | 81.89 | 80.18 | 33 | **95** | 3737 | 已完成（FP 最低） |
+| **ByteTrack** | `src/pigmot/trackers/bytetrack_runner.py` | 待认领 | 67.83 | 81.53 | 81.32 | 48 | 358 | 3237 | 已完成 |
+| **DeepSORT** | `src/pigmot/trackers/deepsort_runner.py` | 待认领 | 62.90 | 72.66 | 83.11 | 176 | 345 | 2773 | 已完成 |
+
+> 其余 4 位组员可认领后在 `docs/TRACKER_NOTES.md`、`README.md` 及 `scripts/generate_report.py` 中填入真实姓名与学号并重新生成 Word 报告。
 
 ---
 
@@ -25,24 +27,37 @@
 ```text
 ├── configs/
 │   └── experiment.yaml          # 数据集、训练参数、跟踪器、评测指标统一配置
+├── data/
+│   ├── PIG22_subset/videos/test/# 测试集 15~19 原视频与标注（仓库已内置，可直接评测与演示）
+│   ├── mot_gt/                  # 标准 MOTChallenge 真值 gt.txt（15~19）
+│   └── pig22_yolo.yaml          # YOLO 数据集配置
 ├── docs/
 │   ├── PIPELINE.md              # 数据准备 → 检测训练 → 跟踪 → 评测 → 可视化完整流程
-│   ├── HANDOFF.md               # AI / 队友接手指南（架构契约、已踩坑点、GPT 交接模板）
-│   └── TRACKER_NOTES.md         # 5 种跟踪算法实现备忘与参数记录模板
+│   ├── HANDOFF.md               # 架构契约与交接指南
+│   └── TRACKER_NOTES.md         # 5 种跟踪算法超参数与对比记录
+├── outputs/
+│   ├── detections/              # 共享 YOLO11s (agnostic_nms=True) 测试集缓存检测框
+│   ├── tracks/                  # 5 种跟踪器的完整 MOT 预测轨迹文件
+│   ├── metrics/                 # summary.csv / per_sequence.csv / summary.md
+│   ├── report_assets/           # 报告对比柱状图与 5 算法可视化网格拼接图
+│   └── vis/                     # 测试视频 15 的 5 算法对比视频及关键帧截图
+├── runs/detect/pig22_yolo/      # YOLO11s 训练曲线、混淆矩阵与结果 CSV
 ├── scripts/
-│   ├── prepare_data.py          # 生成 MOT 格式真值 gt.txt + 整理 YOLO 训练目录（已实现）
-│   ├── train_detector.py        # 训练全组共用的 YOLO 检测模型
-│   ├── export_detections.py     # 导出测试集 15~19 的缓存检测框（保证 5 人输入一致）
+│   ├── demo_app.py              # 离线多算法对比 Web 展示平台（推荐直接启动演示）
+│   ├── prepare_data.py          # 数据集解析与 MOT 真值转换
+│   ├── train_detector.py        # YOLO11s 检测模型训练
+│   ├── export_detections.py     # 导出共享检测框（支持 agnostic_nms）
 │   ├── run_track.py             # 统一跟踪入口：--tracker <name>
 │   ├── evaluate.py              # 统一计算 HOTA / IDF1 / MOTA / IDSW / FP / FN
-│   └── visualize.py             # 绘制检测框、行为类别、ID、轨迹并导出关键帧截图
+│   ├── visualize.py             # 导出跟踪视频与关键帧截图
+│   └── generate_report.py       # 自动汇总图表并生成 Word 实验报告
 ├── src/pigmot/
-│   ├── data/darklabel.py        # PIG22 DarkLabel *_gt.txt 解析与 MOT 转换（已实现）
-│   └── trackers/
-│       ├── base.py              # BaseTracker / Detection / TrackBox 统一接口
-│       ├── __init__.py          # 跟踪器注册表
-│       └── *_runner.py          # 5 位组员各自独立实现的文件
-├── outputs/                     # 跟踪输出、评测表格、可视化截图（已被 .gitignore 忽略）
+│   ├── demo/                    # Web 展示平台后端推理引擎与静态前端页面
+│   ├── data/darklabel.py        # DarkLabel *_gt.txt 解析与 MOT 转换
+│   └── trackers/                # 5 种 MOT 跟踪器统一封装（BaseTracker 接口）
+├── third_party/TrackTrack/      # CVPR 2025 TrackTrack 官方源码
+├── weights/                     # 已训练好的 best.pt 与预训练 yolo11s.pt
+├── 综合实验报告_群养生猪行为识别与多目标跟踪对比实验.docx
 ├── CONTRIBUTING.md              # 5 人 Git 协作规范
 ├── requirements.txt             # Python 依赖清单
 └── README.md
@@ -52,47 +67,40 @@
 
 ## 3. 快速开始（Quickstart）
 
-### 第一步：使用本机长期 GPU Python 环境（已配置好）
-> 本机已配置好独立通用环境 **`F:\envs\torch312-cu121`**（Python `3.12.14` + `torch 2.5.1+cu121` CUDA + `torchvision 0.20.1+cu121` + `ultralytics 8.4.231` + `boxmot 26.0.0` + `motmetrics 1.4.0`），以后其他作业或毕设也可直接复用。
-
-```powershell
-# 激活通用 GPU 环境（或直接用 F:\envs\torch312-cu121\Scripts\python.exe）
-F:\envs\torch312-cu121\Scripts\Activate.ps1
-```
-
-如果是在其他组员电脑上新配环境，建议创建 Python 3.10～3.12 虚拟环境并按 CUDA 安装 PyTorch 后执行：
+### 第一步：准备 Python 环境
+- 本机长期通用 GPU 环境：`F:\envs\torch312-cu121`（Python `3.12.14` + `torch 2.5.1+cu121` CUDA + `ultralytics` + `boxmot 26.0.0` + `motmetrics 1.4.0`）。
+- 队友拉取仓库后安装依赖（建议先按本机 CUDA 安装 PyTorch，再装其余依赖）：
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 第二步：数据集与 TrackTrack 源码（本机已就绪）
-1. 本机已将 `PIG22_subset.rar\PIG22_subset.rar` 解压至 `data\PIG22_subset\` 并跑通 `prepare_data.py`（已生成 `data\pig22_yolo.yaml` 与 `data\mot_gt\test\15~19\gt\gt.txt`）。
-2. 如在其他电脑复现，解压后执行预处理脚本，并克隆 `TrackTrack` 官方源码到 `third_party/TrackTrack`：
+### 第二步：启动 Web 对比展示平台（拉取即用，无需重训）
+仓库已直接包含 `weights/best.pt`、测试视频 `15~19`、`outputs/metrics/` 与 `third_party/TrackTrack/`：
 ```powershell
-F:\envs\torch312-cu121\Scripts\python.exe scripts/prepare_data.py --dataset-root data/PIG22_subset
-git clone --depth 1 https://github.com/kamkyu94/TrackTrack.git third_party/TrackTrack
+python scripts/demo_app.py --port 8765
 ```
+启动后浏览器访问 `http://127.0.0.1:8765/`：
+- **默认离线对比模式（先推理后播放）**：选内置测试视频或上传本地视频，同时勾选多种跟踪算法，共享一次 YOLO11s 检测推理后，可在同一时间轴无缝切换不同算法视频、开启双算法分屏对比，并查看无真值条件下的客观耗时/FPS/轨迹连续性对比表。
+- **实时推理模式**：可选开启单算法实时逐帧流或本地摄像头。
+- **实验基准数据总览**：查看测试集 `15~19` 的完整定量指标与分序列对比图表。
 
-### 第三步：跑通全组共用的检测器（1人执行后群内共享 `best.pt` 和 `outputs/detections/`）
+### 第三步：命令行复现完整跟踪、评测与报告生成
 ```powershell
-python scripts/train_detector.py --data data/pig22_yolo.yaml --model yolo11s.pt --epochs 100 --batch 16
+# 1. 重导共享检测框（已内置，按需重跑）
 python scripts/export_detections.py --weights weights/best.pt
-```
 
-### 第四步：各自运行负责的跟踪器、评测指标并导出截图
-```powershell
-python scripts/run_track.py --tracker bytetrack
-python scripts/evaluate.py --tracker bytetrack
-python scripts/visualize.py --tracker bytetrack --seq 15
-```
-
-全组汇总评测对比表：
-```powershell
+# 2. 运行任意单算法或全部跟踪器
+python scripts/run_track.py --tracker ocsort
 python scripts/evaluate.py --all
+python scripts/visualize.py --tracker ocsort --seq 15
+
+# 3. 补全组员名单后一键重新生成 Word 实验报告
+python scripts/generate_report.py
 ```
 
 ---
 
 ## 4. 最终交付物核对清单
-- [ ] **答辩 PPT**（3～5 分钟，组长或派 1 名组员汇报）
-- [ ] **综合实验报告 Word**：注明每位同学负责的方法与结果，附 **HOTA / IDF1 / MOTA / IDSW** 指标表、程序运行截图、跟踪可视化对比图
+- [x] **综合实验代码与 Web 展示平台**：5 种 MOT 算法全部跑通、`agnostic_nms=True` 消融提点完成、交互式 Web 展示平台可用并已推送 GitHub。
+- [x] **综合实验报告 Word**：`综合实验报告_群养生猪行为识别与多目标跟踪对比实验.docx` 已基于最新完整评测结果自动生成（包含实验原理、图表、关键帧对比、分工表与总结；**目前仅需补填其余 4 位组员姓名及学号即可定稿提交**）。
+- [ ] **答辩 PPT**（3～5 分钟，组长或派 1 名组员汇报，待基于模板与报告图表制作）

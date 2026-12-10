@@ -20,7 +20,7 @@
 
 | 算法 | 负责人 | 使用库/版本 | 关键跟踪参数 | HOTA(%) | IDF1(%) | MOTA(%) | IDSW | FP | FN |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **OC-SORT** | 待填 | `boxmot 26.0.0` | `det_thresh=0.25, iou_threshold=0.3, max_age=30` | **72.05** | **85.81** | **84.99** | 31 | 132 | **2764** |
+| **OC-SORT** | **张言富** | `boxmot 26.0.0` | `det_thresh=0.25, iou_threshold=0.3, max_age=30` | **72.05** | **85.81** | **84.99** | 31 | 132 | **2764** |
 | **TrackTrack** | 待填 | `kamkyu94/TrackTrack` | `det_thr=0.45, init_thr=0.50, tai_thr=0.55, match_thr=0.70` | 71.39 | 84.83 | 84.26 | **22** | 126 | 2921 |
 | **BoT-SORT** | 待填 | `boxmot 26.0.0` | `det_thresh=0.25, use_cmc=True, use_embeddings=False` | 69.48 | 81.89 | 80.18 | 33 | **95** | 3737 |
 | **ByteTrack** | 待填 | `boxmot 26.0.0` | `min_conf=0.1, track_thresh=0.45, match_thresh=0.8` | 67.83 | 81.53 | 81.32 | 48 | 358 | 3237 |

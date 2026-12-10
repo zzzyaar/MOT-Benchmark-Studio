@@ -357,7 +357,7 @@ def build_docx(chart_path: Path, vis_grid_path: Path, df_sum: pd.DataFrame, df_s
     p_course = add_p(doc, "《农业大数据分析》课程综合实验报告", space_before=10, space_after=4, indent_first_line=False, align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=13, font_zh="黑体", color=RGBColor(0x37, 0x41, 0x51))
     _ = p_course
     add_p(doc, "基于 YOLO11s 与五种多目标跟踪算法的\n群养生猪行为识别与跟踪对比实验", space_before=6, space_after=10, indent_first_line=False, align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=18, font_zh="黑体", color=RGBColor(0x1E, 0x3A, 0x8A))
-    add_p(doc, "小组成员（5人）：【请填写组长及组员姓名、学号】    实验日期：2026年12月", space_before=2, space_after=10, indent_first_line=False, align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=10.5, font_zh="宋体")
+    add_p(doc, "小组成员（5人）：张言富 等（请补全其余组员姓名与学号）    实验日期：2026年12月", space_before=2, space_after=10, indent_first_line=False, align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=10.5, font_zh="宋体")
 
     # Abstract
     p_abs = doc.add_paragraph()
@@ -625,10 +625,10 @@ def build_docx(chart_path: Path, vis_grid_path: Path, df_sum: pd.DataFrame, df_s
         doc,
         headers=["成员姓名", "学号", "负责算法与代码模块", "主要职责", "核心实验结果（测试集 15~19）"],
         rows=[
-            ["【待填-组员1】", "【待填】", "TrackTrack\n(tracktrack_runner.py)", "接入官方仓库、调试 TPA/TAI 参数及结果汇报", fmt_summary(trk_tt)],
-            ["【待填-组员2】", "【待填】", "BoT-SORT\n(botsort_runner.py)", "数据预处理、YOLO11s 检测训练与 BoT-SORT 实验", fmt_summary(trk_bot)],
-            ["【待填-组员3】", "【待填】", "ByteTrack\n(bytetrack_runner.py)", "ByteTrack 实验调参、检测缓存导出及 PPT 制作", fmt_summary(trk_byte)],
-            ["【待填-组员4】", "【待填】", "OC-SORT\n(ocsort_runner.py)", "OC-SORT 实验、统一指标评测脚本与表格整理", fmt_summary(trk_oc)],
+            ["张言富", "【待填】", "OC-SORT\n(ocsort_runner.py)", "OC-SORT 实验调参、统一指标评测与平台构建", fmt_summary(trk_oc)],
+            ["【待填-组员2】", "【待填】", "TrackTrack\n(tracktrack_runner.py)", "接入官方仓库、调试 TPA/TAI 参数及结果汇报", fmt_summary(trk_tt)],
+            ["【待填-组员3】", "【待填】", "BoT-SORT\n(botsort_runner.py)", "数据预处理、YOLO11s 检测训练与 BoT-SORT 实验", fmt_summary(trk_bot)],
+            ["【待填-组员4】", "【待填】", "ByteTrack\n(bytetrack_runner.py)", "ByteTrack 实验调参、检测缓存导出及 PPT 制作", fmt_summary(trk_byte)],
             ["【待填-组员5】", "【待填】", "DeepSORT\n(deepsort_runner.py)", "DeepSORT ReID 特征实验、视频可视化截图与报告汇总", fmt_summary(trk_deep)],
         ],
         col_widths_cm=[2.6, 2.2, 3.8, 3.8, 3.8],
