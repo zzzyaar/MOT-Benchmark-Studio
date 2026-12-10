@@ -122,7 +122,7 @@ def draw_annotations(
         )
 
     # Compact HUD banner in top-left
-    hud = f"{tracker_label} | Frame {frame_idx}/{total_frames if total_frames > 0 else '-'} | {fps_value:.1f} FPS | Pigs {len(tracks)}"
+    hud = f"{tracker_label} | Frame {frame_idx}/{total_frames if total_frames > 0 else '-'} | {fps_value:.1f} FPS | Targets {len(tracks)}"
     (hw, hh), _ = cv2.getTextSize(hud, cv2.FONT_HERSHEY_SIMPLEX, 0.80, 2)
     cv2.rectangle(vis, (14, 14), (14 + hw + 24, 14 + hh + 20), (15, 23, 42), -1)
     cv2.rectangle(vis, (14, 14), (14 + hw + 24, 14 + hh + 20), (56, 189, 248), 2)

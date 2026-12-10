@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>群养生猪行为识别与多目标跟踪对比系统 | PIG22 Benchmark Studio</title>
+  <title>多目标跟踪算法对比实验平台 | MOT Benchmark Studio</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -11,9 +11,9 @@
     <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-logo">P22</div>
+        <div class="brand-logo">MOT</div>
         <div>
-          <div class="brand-title">群养生猪行为识别与多目标跟踪实验平台</div>
+          <div class="brand-title">多目标跟踪算法对比实验平台</div>
           <div class="brand-sub">Shared YOLO11s Detector (agnostic_nms) · 5 MOT Trackers Benchmark</div>
         </div>
       </div>
@@ -106,7 +106,7 @@
               <input type="range" id="confSlider" min="0.15" max="0.65" step="0.05" value="0.25" />
             </div>
             <div class="check-row">
-              <label class="check-pill" title="避免同一头猪产生多个不同类别重叠框">
+              <label class="check-pill" title="避免同一目标产生多个不同类别重叠框">
                 <input type="checkbox" id="chkAgnostic" checked /> 跨类别 NMS 去重
               </label>
               <label class="check-pill"><input type="checkbox" id="chkTrails" checked /> 轨迹线</label>
@@ -204,13 +204,13 @@
               </div>
             </div>
 
-            <!-- Right Frame Behavior Telemetry -->
+            <!-- Right Frame Telemetry -->
             <div class="card telemetry-card">
-              <div class="card-title">当前帧行为与个体统计</div>
+              <div class="card-title">当前帧目标与类别统计</div>
               <div class="mini-kpi-row">
                 <div class="mini-kpi">
                   <span class="k-label">当前目标</span>
-                  <strong class="k-val" id="curPigCount">0 头</strong>
+                  <strong class="k-val" id="curPigCount">0 个</strong>
                 </div>
                 <div class="mini-kpi">
                   <span class="k-label" id="curFpsLabel">速度</span>
@@ -230,9 +230,9 @@
                   <thead>
                     <tr>
                       <th>ID</th>
-                      <th>当前行为</th>
+                      <th>当前类别</th>
                       <th>累计帧</th>
-                      <th>主导行为</th>
+                      <th>主导类别</th>
                     </tr>
                   </thead>
                   <tbody id="idTableBody">
@@ -249,14 +249,14 @@
               <div>
                 <div class="card-title">本次推理多算法实测对比面板</div>
                 <div class="sub-note" id="runCompareSubtitle">
-                  无需标准答案（GT）即可计算的通用客观指标：检测与跟踪耗时、吞吐率、轨迹连续性及行为统计
+                  无需标准答案（GT）即可计算的通用客观指标：检测与跟踪耗时、吞吐率、轨迹连续性及类别统计
                 </div>
               </div>
               <span class="tag-pill" id="runVideoInfoBadge">待运行</span>
             </div>
 
             <div id="runCompareEmpty" class="empty-banner">
-              选择视频并勾选多种跟踪算法运行“先推理后播放”后，此处将自动展示本次运行的耗时、FPS、轨迹连贯性与行为占比对比图表。
+              选择视频并勾选多种跟踪算法运行“先推理后播放”后，此处将自动展示本次运行的耗时、FPS、轨迹连贯性与类别占比对比图表。
             </div>
 
             <div id="runCompareContent" class="hidden">
@@ -284,7 +284,7 @@
                       <th>平均轨迹长(帧)</th>
                       <th>连续度(%)</th>
                       <th>平均目标数/帧</th>
-                      <th>行为占比 (eat / lie / stand / other)</th>
+                      <th>类别占比 (eat / lie / stand / other)</th>
                     </tr>
                   </thead>
                   <tbody id="runCompareBody"></tbody>

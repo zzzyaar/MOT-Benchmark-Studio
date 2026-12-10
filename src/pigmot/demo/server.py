@@ -1,4 +1,4 @@
-"""Lightweight threaded HTTP server exposing the PIG22 showcase dashboard API."""
+"""Lightweight threaded HTTP server exposing the MOT showcase dashboard API."""
 
 from __future__ import annotations
 
@@ -119,7 +119,7 @@ def make_handler(engine: PigDemoEngine):
                             data,
                             "text/csv; charset=utf-8",
                             extra_headers={
-                                "Content-Disposition": f'attachment; filename="pig_stats_{parts[2]}_{parts[0]}.csv"'
+                                "Content-Disposition": f'attachment; filename="mot_stats_{parts[2]}_{parts[0]}.csv"'
                             },
                         )
                         return
@@ -280,7 +280,7 @@ def serve_demo(
     engine = PigDemoEngine(weights_path=weights_path)
     httpd = ThreadingHTTPServer((host, chosen_port), make_handler(engine))
     url = f"http://{host}:{chosen_port}/"
-    print(f"[DEMO] 群养生猪行为识别与多目标跟踪展示系统已启动: {url}", flush=True)
+    print(f"[DEMO] 多目标跟踪算法对比实验平台已启动: {url}", flush=True)
     if open_browser:
         webbrowser.open(url)
     try:

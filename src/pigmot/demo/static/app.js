@@ -167,7 +167,7 @@ function renderSingleBarChart(containerEl, items, valueKey, colorPicker, suffix 
 // Telemetry Table & Badges
 // ------------------------------------------------------------------
 function updateTelemetryUI(meta, speedLabelText = "--") {
-  $("curPigCount").textContent = `${meta.total_pigs || 0} 头`;
+  $("curPigCount").textContent = `${meta.total_pigs || 0} 个`;
   $("curFpsVal").textContent = speedLabelText;
   const cc = meta.cls_counts || {};
   $("cntEat").textContent = cc.eat ?? 0;

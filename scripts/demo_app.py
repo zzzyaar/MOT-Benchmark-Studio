@@ -1,11 +1,11 @@
-"""Interactive showcase dashboard launcher for PIG22 pig behavior detection & MOT tracking.
+"""Interactive showcase dashboard launcher for Multi-Object Tracking (MOT) comparison.
 
 Features:
 - Modern web dashboard UI (served locally with zero extra heavy dependencies)
 - Default offline batch multi-tracker mode: run YOLO11s detection once, compare multiple MOT trackers,
   switch result videos cleanly on the same timeline, and view GT-free runtime/continuity telemetry
 - Optional live single-tracker inference mode (never autostarted)
-- Built-in test video presets (15~19) + local video/image upload
+- Built-in PIG22 test video presets (15~19) + local video/image upload
 - Built-in formal PIG22 benchmark results dashboard (HOTA, IDF1, MOTA, IDSW, FP, FN)
 
 Usage:
@@ -24,7 +24,7 @@ from pigmot.demo.server import serve_demo  # noqa: E402
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="PIG22 Interactive MOT Benchmark & Showcase Web App")
+    parser = argparse.ArgumentParser(description="Interactive MOT Benchmark & Showcase Web App")
     parser.add_argument("--weights", type=Path, default=REPO_ROOT / "weights" / "best.pt")
     parser.add_argument("--host", type=str, default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
