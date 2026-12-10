@@ -1,0 +1,80 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'column', width: 1160 }}>
+        <Text style={{ fontSize: 16, color: '#1F6E4E', fontWeight: 'bold', letterSpacing: 1 }}>02　检测与跟踪方案</Text>
+        <Text style={{ fontSize: 32, color: '#1A2420', fontWeight: 'bold', lineHeight: 1.25, marginTop: 8 }}>路线差异：唯一用外观特征的算法最差</Text>
+        <Box style={{ height: 1, width: 1160, background: '#D6E0DB', marginTop: 14 }} />
+    </Box>
+
+    <Box style={{ flexDirection: 'column', width: 1160, height: 486, marginTop: 32, justifyContent: 'space-between' }}>
+        <Box style={{ width: 1160, height: 48, background: '#F0F7F3', borderRadius: 8, padding: '0 20px', flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ fontSize: 18, color: '#1A2420', lineHeight: 1.4 }}>
+                5 种算法在「是否用外观特征」和「怎么关联」上走了不同路线，这决定了它们在本场景的成败。
+            </Text>
+        </Box>
+
+        <Table
+            style={{ width: 1160, height: 296 }}
+            defaultTextStyle={{ fontSize: 18, textAlign: 'center', color: '#1A2420' }}
+            defaultCellStyle={{
+                border: {
+                    left: { width: 1, color: '#E5EBE8' },
+                    right: { width: 1, color: '#E5EBE8' },
+                    top: { width: 1, color: '#E5EBE8' },
+                    bottom: { width: 1, color: '#E5EBE8' },
+                },
+            }}
+            cells={[
+                [
+                    { text: '算法', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: '外观特征', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: '关联策略', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: '遮挡处理', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                ],
+                [
+                    { text: 'DeepSORT', textStyle: { bold: true }, cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '依赖 ReID', textStyle: { bold: true, color: '#D9534F' }, cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '运动 + 外观级联匹配', cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '靠外观特征区分被遮挡个体', cellStyle: { background: { color: '#F9ECEE' } } },
+                ],
+                [
+                    { text: 'ByteTrack', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '不使用', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '高低分框两阶段关联', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '用低分框挽回被遮挡目标', cellStyle: { background: { color: '#F7FAF8' } } },
+                ],
+                [
+                    { text: 'BoT-SORT', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '本次关闭', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '两阶段 + 相机运动补偿', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '补偿机位晃动带来的位移', cellStyle: { background: { color: '#FFFFFF' } } },
+                ],
+                [
+                    { text: 'OC-SORT', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '不使用', cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '观测中心动量匹配', cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '用遮挡前后的真实观测插值', cellStyle: { background: { color: '#E9F3EE' } } },
+                ],
+                [
+                    { text: 'TrackTrack', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '不使用', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '轨迹视角主动关联', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '抑制重叠框生成虚假新轨迹', cellStyle: { background: { color: '#F7FAF8' } } },
+                ],
+            ]}
+        />
+
+        <Box style={{ width: 1160, height: 110, background: '#124B36', borderRadius: 8, padding: '16px 20px', flexDirection: 'column', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>唯一依赖外观特征的算法反而最差</Text>
+            <Text style={{ fontSize: 18, color: '#D6E0DB', lineHeight: 1.45, marginTop: 8 }}>
+                生猪体色与体型高度同质化，通用 ReID 特征区分不开个体，DeepSORT 因此在密集贴靠时反复换编号。
+            </Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>《农业大数据分析》综合实验 · 群养生猪行为识别与多目标跟踪对比</Text>
+        <Text style={{ fontSize: 14, color: '#1F6E4E', fontWeight: 'bold' }}>07</Text>
+    </Box>
+</Slide>

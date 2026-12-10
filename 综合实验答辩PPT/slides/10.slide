@@ -1,0 +1,126 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'column', width: 1160 }}>
+        <Text style={{ fontSize: 16, color: '#1F6E4E', fontWeight: 'bold', letterSpacing: 1 }}>03　实验成果与分工</Text>
+        <Text style={{ fontSize: 32, color: '#1A2420', fontWeight: 'bold', lineHeight: 1.25, marginTop: 8 }}>分视频看：19 号视频是共同瓶颈</Text>
+        <Box style={{ height: 1, width: 1160, background: '#D6E0DB', marginTop: 14 }} />
+    </Box>
+
+    <Box style={{ flexDirection: 'column', width: 1160, height: 486, marginTop: 32, justifyContent: 'space-between' }}>
+        <Table
+            style={{ width: 1160, height: 228 }}
+            defaultTextStyle={{ fontSize: 18, textAlign: 'center', color: '#1A2420' }}
+            defaultCellStyle={{
+                border: {
+                    left: { width: 1, color: '#E5EBE8' },
+                    right: { width: 1, color: '#E5EBE8' },
+                    top: { width: 1, color: '#E5EBE8' },
+                    bottom: { width: 1, color: '#E5EBE8' },
+                },
+            }}
+            cells={[
+                [
+                    { text: '测试视频', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: '真值框数', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'OC-SORT', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'TrackTrack', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'BoT-SORT', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'ByteTrack', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'DeepSORT', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                ],
+                [
+                    { text: '15 号', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '2100', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '76.60', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '82.00', textStyle: { bold: true, color: '#1F6E4E' }, cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '74.02', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '67.06', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '52.06', cellStyle: { background: { color: '#F7FAF8' } } },
+                ],
+                [
+                    { text: '16 号', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '4500', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '82.64', textStyle: { bold: true, color: '#1F6E4E' }, cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '77.48', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '80.02', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '80.19', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '75.56', cellStyle: { background: { color: '#FFFFFF' } } },
+                ],
+                [
+                    { text: '17 号', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '4800', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '68.50', textStyle: { bold: true, color: '#1F6E4E' }, cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '67.70', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '67.94', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '65.04', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '58.43', cellStyle: { background: { color: '#F7FAF8' } } },
+                ],
+                [
+                    { text: '18 号', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '3900', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '74.12', textStyle: { bold: true, color: '#1F6E4E' }, cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '73.00', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '66.51', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '69.18', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '69.40', cellStyle: { background: { color: '#FFFFFF' } } },
+                ],
+                [
+                    { text: '19 号', textStyle: { bold: true }, cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '4200', cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '57.74', cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '60.28', textStyle: { bold: true, color: '#1F6E4E' }, cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '57.91', cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '53.77', cellStyle: { background: { color: '#F9ECEE' } } },
+                    { text: '50.31', textStyle: { bold: true, color: '#D9534F' }, cellStyle: { background: { color: '#F9ECEE' } } },
+                ],
+            ]}
+        />
+
+        <Box style={{ flexDirection: 'row', width: 1160, height: 234, gap: 20 }}>
+            <Box style={{ width: 373, height: 234, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'space-between' }}>
+                <Box style={{ flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>16 号视频：场景最清晰</Text>
+                    <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.5, marginTop: 10 }}>
+                        猪只分布相对分散、遮挡少。OC-SORT 取得 82.64% HOTA 与 96.03% IDF1，全程 0 次身份切换。
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+                    <Text style={{ fontSize: 30, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>82.64</Text>
+                    <Text style={{ fontSize: 17, color: '#1F6E4E', fontWeight: 'bold' }}>% HOTA</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 373, height: 234, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'space-between' }}>
+                <Box style={{ flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>15 号视频：TrackTrack 最强</Text>
+                    <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.5, marginTop: 10 }}>
+                        TrackTrack 取得 82.00% HOTA 与 92.56% IDF1，仅 1 次身份切换，轨迹感知初始化对虚假新轨的抑制效果明显。
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+                    <Text style={{ fontSize: 30, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>1</Text>
+                    <Text style={{ fontSize: 17, color: '#1F6E4E', fontWeight: 'bold' }}>次 IDSW</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 374, height: 234, background: '#F9ECEE', border: '1px solid #E0D6D9', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'space-between' }}>
+                <Box style={{ flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>19 号视频：全算法瓶颈</Text>
+                    <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.5, marginTop: 10 }}>
+                        猪只拥挤重叠且光照偏暗，5 种算法漏检升至 1280~1680，HOTA 最高仅 60.28%，说明检测器漏检决定跟踪上限。
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+                    <Text style={{ fontSize: 30, color: '#D9534F', fontWeight: 'bold', lineHeight: 1 }}>50.31</Text>
+                    <Text style={{ fontSize: 17, color: '#D9534F', fontWeight: 'bold' }}>% 最低 HOTA</Text>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>《农业大数据分析》综合实验 · 群养生猪行为识别与多目标跟踪对比</Text>
+        <Text style={{ fontSize: 14, color: '#1F6E4E', fontWeight: 'bold' }}>10</Text>
+    </Box>
+</Slide>

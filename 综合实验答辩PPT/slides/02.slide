@@ -1,0 +1,55 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'row', width: 1160, height: 600, gap: 40 }}>
+        <Box style={{ width: 380, height: 600, background: '#124B36', padding: '44px 36px', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Box style={{ flexDirection: 'column' }}>
+                <Text style={{ fontSize: 15, color: '#9CC7B4', letterSpacing: 4, fontWeight: 'bold' }}>CONTENTS</Text>
+                <Text style={{ fontSize: 38, color: '#FFFFFF', fontWeight: 'bold', marginTop: 14 }}>汇报内容</Text>
+                <Box style={{ height: 1, width: 88, background: '#4C9C7A', marginTop: 22 }} />
+                <Text style={{ fontSize: 18, color: '#D6E0DB', lineHeight: 1.6, marginTop: 22 }}>
+                    5 种跟踪算法在同一份检测输入上对比，结论是：运动与轨迹主导的算法更适合群养生猪场景。
+                </Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 6 }}>
+                <Text style={{ fontSize: 16, color: '#9CC7B4' }}>参与对比的 5 种算法</Text>
+                <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.5 }}>ByteTrack　·　TrackTrack<br />OC-SORT　·　BoT-SORT　·　DeepSORT</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 740, height: 600, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, width: 740, height: 184, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: '0 28px' }}>
+                <Box style={{ width: 64, height: 64, background: '#1F6E4E', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 26, color: '#FFFFFF', fontWeight: 'bold' }}>01</Text>
+                </Box>
+                <Box style={{ width: 480, height: 110, flexDirection: 'column', justifyContent: 'center', gap: 10 }}>
+                    <Text style={{ fontSize: 26, color: '#1A2420', fontWeight: 'bold' }}>研究背景与实验设计</Text>
+                    <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.5 }}>为什么做、数据规模与四项核心指标</Text>
+                </Box>
+                <Text style={{ fontSize: 17, color: '#1F6E4E', fontWeight: 'bold' }}>P3 – P4</Text>
+            </Box>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, width: 740, height: 184, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: '0 28px' }}>
+                <Box style={{ width: 64, height: 64, background: '#1F6E4E', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 26, color: '#FFFFFF', fontWeight: 'bold' }}>02</Text>
+                </Box>
+                <Box style={{ width: 480, height: 110, flexDirection: 'column', justifyContent: 'center', gap: 10 }}>
+                    <Text style={{ fontSize: 26, color: '#1A2420', fontWeight: 'bold' }}>检测与跟踪方案</Text>
+                    <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.5 }}>共享检测器、5 种算法思路与路线差异</Text>
+                </Box>
+                <Text style={{ fontSize: 17, color: '#1F6E4E', fontWeight: 'bold' }}>P5 – P8</Text>
+            </Box>
+
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, width: 740, height: 184, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: '0 28px' }}>
+                <Box style={{ width: 64, height: 64, background: '#1F6E4E', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 26, color: '#FFFFFF', fontWeight: 'bold' }}>03</Text>
+                </Box>
+                <Box style={{ width: 480, height: 110, flexDirection: 'column', justifyContent: 'center', gap: 10 }}>
+                    <Text style={{ fontSize: 26, color: '#1A2420', fontWeight: 'bold' }}>实验成果与分工</Text>
+                    <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.5 }}>总体结果、精度拆解、消融与分工</Text>
+                </Box>
+                <Text style={{ fontSize: 17, color: '#1F6E4E', fontWeight: 'bold' }}>P9 – P14</Text>
+            </Box>
+        </Box>
+    </Box>
+</Slide>

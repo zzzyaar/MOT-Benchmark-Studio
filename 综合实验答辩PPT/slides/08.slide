@@ -1,0 +1,74 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'column', width: 1160 }}>
+        <Text style={{ fontSize: 16, color: '#1F6E4E', fontWeight: 'bold', letterSpacing: 1 }}>02　检测与跟踪方案</Text>
+        <Text style={{ fontSize: 32, color: '#1A2420', fontWeight: 'bold', lineHeight: 1.25, marginTop: 8 }}>精度拆解：差在关联，不在检测</Text>
+        <Box style={{ height: 1, width: 1160, background: '#D6E0DB', marginTop: 14 }} />
+    </Box>
+
+    <Box style={{ flexDirection: 'row', width: 1160, height: 486, gap: 32, marginTop: 32 }}>
+        <Box style={{ width: 660, height: 486, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Chart
+                style={{ width: 660, height: 396 }}
+                chartType='barChart'
+                barDirection='column'
+                grouping='clustered'
+                title='检测精度 DetA 与关联精度 AssA 对比（%）'
+                titleColor='#1A2420'
+                showLegend={true}
+                showDataLabels={true}
+                legendColor='#4A5A54'
+                axisColor='#4A5A54'
+                dataLabelColor='#1A2420'
+                colors={['#4C9C7A', '#1F6E4E']}
+                background='#FFFFFF'
+                data={[
+                    ['算法', 'DetA 检测精度', 'AssA 关联精度'],
+                    ['OC-SORT', 70.73, 73.94],
+                    ['TrackTrack', 70.13, 73.2],
+                    ['DeepSORT', 68.24, 59.07],
+                    ['BoT-SORT', 67.06, 72.45],
+                    ['ByteTrack', 66.63, 69.93],
+                ]}
+            />
+            <Box style={{ width: 660, height: 74, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: '0 20px', flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={{ fontSize: 18, color: '#4A5A54', lineHeight: 1.45 }}>
+                    HOTA 由这两项共同决定。
+                </Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 468, height: 486, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Box style={{ width: 468, height: 150, background: '#F9ECEE', border: '1px solid #E0D6D9', borderRadius: 8, padding: 18, flexDirection: 'column', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>DeepSORT 的短板在关联</Text>
+                <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.45 }}>检测精度 68.24% 排第 3，关联精度只有 59.07%</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+                    <Text style={{ fontSize: 30, color: '#D9534F', fontWeight: 'bold', lineHeight: 1 }}>-14.87</Text>
+                    <Text style={{ fontSize: 17, color: '#D9534F', fontWeight: 'bold' }}>个百分点（对比 OC-SORT）</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 468, height: 150, background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 8, padding: 18, flexDirection: 'column', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>其余 4 种关联精度接近</Text>
+                <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.45 }}>AssA 都在 69.9% 以上，最高与最低相差约 4 个百分点</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+                    <Text style={{ fontSize: 30, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>69.93</Text>
+                    <Text style={{ fontSize: 17, color: '#1F6E4E', fontWeight: 'bold' }}>% 最低值（ByteTrack）</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 468, height: 154, background: '#124B36', borderRadius: 8, padding: 18, flexDirection: 'column', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 19, color: '#FFFFFF', fontWeight: 'bold' }}>结论</Text>
+                <Text style={{ fontSize: 18, color: '#D6E0DB', lineHeight: 1.5, marginTop: 10 }}>
+                    检测端几乎没差别，排名完全由身份关联能力决定。外观特征在同质化猪群上失效，是 DeepSORT 落后的根本原因。
+                </Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>《农业大数据分析》综合实验 · 群养生猪行为识别与多目标跟踪对比</Text>
+        <Text style={{ fontSize: 14, color: '#1F6E4E', fontWeight: 'bold' }}>08</Text>
+    </Box>
+</Slide>

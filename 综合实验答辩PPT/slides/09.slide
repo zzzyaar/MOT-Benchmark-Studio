@@ -1,0 +1,136 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'column', width: 1160 }}>
+        <Text style={{ fontSize: 16, color: '#1F6E4E', fontWeight: 'bold', letterSpacing: 1 }}>03　实验成果与分工</Text>
+        <Text style={{ fontSize: 32, color: '#1A2420', fontWeight: 'bold', lineHeight: 1.25, marginTop: 8 }}>总体结果：OC-SORT 第一，DeepSORT 最差</Text>
+        <Box style={{ height: 1, width: 1160, background: '#D6E0DB', marginTop: 14 }} />
+    </Box>
+
+    <Box style={{ flexDirection: 'column', width: 1160, height: 486, marginTop: 32, justifyContent: 'space-between' }}>
+        <Table
+            style={{ width: 1160, height: 228 }}
+            defaultTextStyle={{ fontSize: 18, textAlign: 'center', color: '#1A2420' }}
+            defaultCellStyle={{
+                border: {
+                    left: { width: 1, color: '#E5EBE8' },
+                    right: { width: 1, color: '#E5EBE8' },
+                    top: { width: 1, color: '#E5EBE8' },
+                    bottom: { width: 1, color: '#E5EBE8' },
+                },
+            }}
+            cells={[
+                [
+                    { text: '跟踪算法', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'HOTA(%)', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'DetA(%)', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'AssA(%)', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'IDF1(%)', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'MOTA(%)', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'IDSW', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'FP', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                    { text: 'FN', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#1F6E4E' } } },
+                ],
+                [
+                    { text: 'OC-SORT', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '72.05', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '70.73', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '73.94', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '85.81', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '84.99', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '31', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '132', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                    { text: '2764', textStyle: { bold: true, color: '#124B36' }, cellStyle: { background: { color: '#E9F3EE' } } },
+                ],
+                [
+                    { text: 'TrackTrack', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '71.39', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '70.13', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '73.20', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '84.83', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '84.26', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '22', textStyle: { bold: true, color: '#1F6E4E' }, cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '126', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '2921', cellStyle: { background: { color: '#F7FAF8' } } },
+                ],
+                [
+                    { text: 'BoT-SORT', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '69.48', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '67.06', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '72.45', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '81.89', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '80.18', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '33', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '95', textStyle: { bold: true, color: '#1F6E4E' }, cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '3737', cellStyle: { background: { color: '#FFFFFF' } } },
+                ],
+                [
+                    { text: 'ByteTrack', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '67.83', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '66.63', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '69.93', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '81.53', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '81.32', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '48', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '358', cellStyle: { background: { color: '#F7FAF8' } } },
+                    { text: '3237', cellStyle: { background: { color: '#F7FAF8' } } },
+                ],
+                [
+                    { text: 'DeepSORT', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '62.90', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '68.24', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '59.07', textStyle: { bold: true, color: '#D9534F' }, cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '72.66', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '83.11', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '176', textStyle: { bold: true, color: '#D9534F' }, cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '345', cellStyle: { background: { color: '#FFFFFF' } } },
+                    { text: '2773', cellStyle: { background: { color: '#FFFFFF' } } },
+                ],
+            ]}
+        />
+
+        <Box style={{ flexDirection: 'row', width: 1160, height: 234, gap: 32 }}>
+            <Chart
+                style={{ width: 700, height: 234 }}
+                chartType='barChart'
+                barDirection='column'
+                grouping='clustered'
+                title='综合精度指标对比（越高越好）'
+                titleColor='#1A2420'
+                showLegend={true}
+                showDataLabels={true}
+                legendColor='#4A5A54'
+                axisColor='#4A5A54'
+                dataLabelColor='#1A2420'
+                colors={['#1F6E4E', '#4C9C7A', '#FFC107']}
+                background='#FFFFFF'
+                data={[
+                    ['算法', 'HOTA', 'IDF1', 'MOTA'],
+                    ['OC-SORT', 72.05, 85.81, 84.99],
+                    ['TrackTrack', 71.39, 84.83, 84.26],
+                    ['BoT-SORT', 69.48, 81.89, 80.18],
+                    ['ByteTrack', 67.83, 81.53, 81.32],
+                    ['DeepSORT', 62.9, 72.66, 83.11],
+                ]}
+            />
+
+            <Box style={{ width: 428, height: 234, background: '#124B36', borderRadius: 8, padding: 16, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>关键判读</Text>
+                <Text style={{ fontSize: 17, color: '#D6E0DB', lineHeight: 1.45, marginTop: 12 }}>
+                    OC-SORT 综合第一，HOTA 比 DeepSORT 高 9.15 个百分点。
+                </Text>
+                <Text style={{ fontSize: 17, color: '#D6E0DB', lineHeight: 1.45, marginTop: 10 }}>
+                    TrackTrack 身份切换仅 22 次，为全场最低。
+                </Text>
+                <Text style={{ fontSize: 17, color: '#D6E0DB', lineHeight: 1.45, marginTop: 10 }}>
+                    DeepSORT 切换 176 次，是次高值 48 次的 3.7 倍。
+                </Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>《农业大数据分析》综合实验 · 群养生猪行为识别与多目标跟踪对比</Text>
+        <Text style={{ fontSize: 14, color: '#1F6E4E', fontWeight: 'bold' }}>09</Text>
+    </Box>
+</Slide>

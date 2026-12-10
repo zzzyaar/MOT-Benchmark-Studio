@@ -13,12 +13,12 @@
 | 算法名称 | 代码模块 | 负责人 | HOTA(%) | IDF1(%) | MOTA(%) | IDSW | FP | FN | 状态 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **OC-SORT** | `src/pigmot/trackers/ocsort_runner.py` | **张言富** | **72.05** | **85.81** | **84.99** | 31 | 132 | **2764** | 已完成 |
-| **TrackTrack** | `src/pigmot/trackers/tracktrack_runner.py` | 待认领 | 71.39 | 84.83 | 84.26 | **22** | 126 | 2921 | 已完成 |
-| **BoT-SORT** | `src/pigmot/trackers/botsort_runner.py` | 待认领 | 69.48 | 81.89 | 80.18 | 33 | **95** | 3737 | 已完成 |
-| **ByteTrack** | `src/pigmot/trackers/bytetrack_runner.py` | 待认领 | 67.83 | 81.53 | 81.32 | 48 | 358 | 3237 | 已完成 |
-| **DeepSORT** | `src/pigmot/trackers/deepsort_runner.py` | 待认领 | 62.90 | 72.66 | 83.11 | 176 | 345 | 2773 | 已完成 |
+| **TrackTrack** | `src/pigmot/trackers/tracktrack_runner.py` | 黄检法 | 71.39 | 84.83 | 84.26 | **22** | 126 | 2921 | 已完成 |
+| **BoT-SORT** | `src/pigmot/trackers/botsort_runner.py` | 赖铠斌 | 69.48 | 81.89 | 80.18 | 33 | **95** | 3737 | 已完成 |
+| **ByteTrack** | `src/pigmot/trackers/bytetrack_runner.py` | 冯煜明 | 67.83 | 81.53 | 81.32 | 48 | 358 | 3237 | 已完成 |
+| **DeepSORT** | `src/pigmot/trackers/deepsort_runner.py` | 杨济华 | 62.90 | 72.66 | 83.11 | 176 | 345 | 2773 | 已完成 |
 
-> 其余 4 位组员可认领后在 `docs/TRACKER_NOTES.md`、`README.md` 及 `scripts/generate_report.py` 中填入真实姓名与学号并重新生成 Word 报告。
+> 组员名单（5 人）：黄检法 `202425220106`（TrackTrack）、张言富 `202425220629`（OC-SORT）、赖铠斌 `202425220109`（BoT-SORT）、冯煜明 `202425220702`（ByteTrack）、杨济华 `202425220627`（DeepSORT）。
 
 ---
 
@@ -102,5 +102,5 @@ python scripts/generate_report.py
 
 ## 4. 最终交付物核对清单
 - [x] **综合实验代码与 Web 展示平台**：5 种 MOT 算法全部跑通、`agnostic_nms=True` 消融提点完成、交互式 Web 展示平台可用并已推送 GitHub。
-- [x] **综合实验报告 Word**：`综合实验报告_群养生猪行为识别与多目标跟踪对比实验.docx` 已基于最新完整评测结果自动生成（包含实验原理、图表、关键帧对比、分工表与总结；**目前仅需补填其余 4 位组员姓名及学号即可定稿提交**）。
-- [ ] **答辩 PPT**（3～5 分钟，组长或派 1 名组员汇报，待基于模板与报告图表制作）
+- [x] **综合实验报告 Word**：`综合实验报告_群养生猪行为识别与多目标跟踪对比实验.docx` 已基于最新完整评测结果自动生成（包含实验原理、图表、关键帧对比、分工表与总结；**5 位组员姓名与学号已全部填入，可定稿提交**）。
+- [x] **答辩 PPT**：`综合实验答辩PPT/综合实验答辩PPT.pptx`（15 页，3~5 分钟汇报，含 5 种算法路线对比与精度拆解，分工表已填入 5 位组员姓名与学号）

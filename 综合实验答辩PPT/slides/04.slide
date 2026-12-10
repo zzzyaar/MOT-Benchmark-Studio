@@ -1,0 +1,95 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'column', width: 1160 }}>
+        <Text style={{ fontSize: 16, color: '#1F6E4E', fontWeight: 'bold', letterSpacing: 1 }}>01　研究背景与实验设计</Text>
+        <Text style={{ fontSize: 32, color: '#1A2420', fontWeight: 'bold', lineHeight: 1.25, marginTop: 8 }}>数据与指标：1500 帧测试集，四项核心指标</Text>
+        <Box style={{ height: 1, width: 1160, background: '#D6E0DB', marginTop: 14 }} />
+    </Box>
+
+    <Box style={{ flexDirection: 'row', width: 1160, height: 486, gap: 24, marginTop: 32 }}>
+        <Box style={{ width: 500, height: 486, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: 24, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 24, color: '#1A2420', fontWeight: 'bold' }}>数据集 PIG22_subset</Text>
+            <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.5, marginTop: 8 }}>猪圈俯拍固定机位，10 段视频，4 类行为</Text>
+            <Chart
+                style={{ width: 452, height: 236, marginTop: 14 }}
+                chartType='barChart'
+                barDirection='column'
+                grouping='clustered'
+                title='训练集 1500 帧各类别标注实例数'
+                titleColor='#1A2420'
+                showLegend={false}
+                showDataLabels={true}
+                axisColor='#4A5A54'
+                dataLabelColor='#1A2420'
+                colors={['#1F6E4E']}
+                background='#F7FAF8'
+                data={[
+                    ['行为类别', '标注实例数'],
+                    ['eat', 1579],
+                    ['lie', 10253],
+                    ['other', 692],
+                    ['stand', 1876],
+                ]}
+            />
+            <Box style={{ height: 1, width: 452, background: '#D6E0DB', marginTop: 14 }} />
+            <Text style={{ fontSize: 18, color: '#4A5A54', lineHeight: 1.5, marginTop: 12 }}>
+                5 段训练视频用于检测器训练，5 段测试视频只用于跟踪评测，训练与测试完全隔离。
+            </Text>
+            <Text style={{ fontSize: 18, color: '#D9534F', fontWeight: 'bold', lineHeight: 1.5, marginTop: 8 }}>
+                other 类样本量最少，是后续主要难点
+            </Text>
+        </Box>
+
+        <Box style={{ width: 636, height: 486, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Box style={{ width: 636, height: 224, background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 8, padding: 24, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 24, color: '#1A2420', fontWeight: 'bold' }}>实验规模</Text>
+                <Box style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
+                    <Box style={{ width: 138, height: 126, background: '#FFFFFF', borderRadius: 8, padding: '14px 14px', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <Text style={{ fontSize: 15, color: '#4A5A54' }}>测试视频（段）</Text>
+                        <Text style={{ fontSize: 34, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>5</Text>
+                    </Box>
+                    <Box style={{ width: 138, height: 126, background: '#FFFFFF', borderRadius: 8, padding: '14px 14px', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <Text style={{ fontSize: 15, color: '#4A5A54' }}>测试帧数（帧）</Text>
+                        <Text style={{ fontSize: 34, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>1500</Text>
+                    </Box>
+                    <Box style={{ width: 138, height: 126, background: '#FFFFFF', borderRadius: 8, padding: '14px 14px', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <Text style={{ fontSize: 15, color: '#4A5A54' }}>真值目标框（个）</Text>
+                        <Text style={{ fontSize: 34, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>19500</Text>
+                    </Box>
+                    <Box style={{ width: 138, height: 126, background: '#FFFFFF', borderRadius: 8, padding: '14px 14px', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <Text style={{ fontSize: 15, color: '#4A5A54' }}>检测框（个）</Text>
+                        <Text style={{ fontSize: 34, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>17452</Text>
+                    </Box>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 636, height: 238, background: '#FFFFFF', border: '1px solid #D6E0DB', borderRadius: 8, padding: 24, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 24, color: '#1A2420', fontWeight: 'bold' }}>四项核心指标</Text>
+                <Box style={{ flexDirection: 'column', gap: 10, marginTop: 14 }}>
+                    <Box style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+                        <Text style={{ width: 76, fontSize: 19, color: '#1F6E4E', fontWeight: 'bold' }}>HOTA</Text>
+                        <Text style={{ fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>综合跟踪精度，同时衡量找得准与跟得稳</Text>
+                    </Box>
+                    <Box style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+                        <Text style={{ width: 76, fontSize: 19, color: '#1F6E4E', fontWeight: 'bold' }}>IDF1</Text>
+                        <Text style={{ fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>长时轨迹的身份一致性，越高越不易混串</Text>
+                    </Box>
+                    <Box style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+                        <Text style={{ width: 76, fontSize: 19, color: '#1F6E4E', fontWeight: 'bold' }}>MOTA</Text>
+                        <Text style={{ fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>帧级整体准确度，已扣除误检、漏检与切换</Text>
+                    </Box>
+                    <Box style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
+                        <Text style={{ width: 76, fontSize: 19, color: '#1F6E4E', fontWeight: 'bold' }}>IDSW</Text>
+                        <Text style={{ fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>同一头猪编号改变的次数，越低越稳定</Text>
+                    </Box>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>《农业大数据分析》综合实验 · 群养生猪行为识别与多目标跟踪对比</Text>
+        <Text style={{ fontSize: 14, color: '#1F6E4E', fontWeight: 'bold' }}>04</Text>
+    </Box>
+</Slide>

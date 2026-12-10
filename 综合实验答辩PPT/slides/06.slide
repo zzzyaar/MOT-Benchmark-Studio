@@ -1,0 +1,82 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'column', width: 1160 }}>
+        <Text style={{ fontSize: 16, color: '#1F6E4E', fontWeight: 'bold', letterSpacing: 1 }}>02　检测与跟踪方案</Text>
+        <Text style={{ fontSize: 32, color: '#1A2420', fontWeight: 'bold', lineHeight: 1.25, marginTop: 8 }}>五种算法，各自解决什么问题</Text>
+        <Box style={{ height: 1, width: 1160, background: '#D6E0DB', marginTop: 14 }} />
+    </Box>
+
+    <Box style={{ flexDirection: 'column', width: 1160, height: 486, marginTop: 32, justifyContent: 'space-between' }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, width: 1160, height: 76, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: '0 20px' }}>
+            <Box style={{ width: 44, height: 44, background: '#8B9C96', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>01</Text>
+            </Box>
+            <Box style={{ width: 170, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 22, color: '#1A2420', fontWeight: 'bold' }}>DeepSORT</Text>
+                <Text style={{ fontSize: 15, color: '#4A5A54' }}>2017 · 外观 ReID</Text>
+            </Box>
+            <Text style={{ width: 478, fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>在运动预测之外引入外观重识别特征，靠长相区分个体</Text>
+            <Text style={{ width: 380, fontSize: 18, color: '#D9534F', fontWeight: 'bold', lineHeight: 1.4 }}>HOTA 62.90%，身份切换 176 次</Text>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, width: 1160, height: 76, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: '0 20px' }}>
+            <Box style={{ width: 44, height: 44, background: '#4C9C7A', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>02</Text>
+            </Box>
+            <Box style={{ width: 170, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 22, color: '#1A2420', fontWeight: 'bold' }}>ByteTrack</Text>
+                <Text style={{ fontSize: 15, color: '#4A5A54' }}>ECCV 2022 · 两阶段关联</Text>
+            </Box>
+            <Text style={{ width: 478, fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>不丢弃低置信度框，用它们挽回被遮挡的目标</Text>
+            <Text style={{ width: 380, fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>HOTA 67.83%，身份切换 48 次</Text>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, width: 1160, height: 76, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: '0 20px' }}>
+            <Box style={{ width: 44, height: 44, background: '#4C9C7A', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>03</Text>
+            </Box>
+            <Box style={{ width: 170, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 22, color: '#1A2420', fontWeight: 'bold' }}>BoT-SORT</Text>
+                <Text style={{ fontSize: 15, color: '#4A5A54' }}>2022 · 滤波 + 运动补偿</Text>
+            </Box>
+            <Text style={{ width: 478, fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>改进运动预测并补偿相机晃动，让框的位置更准</Text>
+            <Text style={{ width: 380, fontSize: 18, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1.4 }}>HOTA 69.48%，误检 95 个最低</Text>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, width: 1160, height: 76, background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 8, padding: '0 20px' }}>
+            <Box style={{ width: 44, height: 44, background: '#1F6E4E', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>04</Text>
+            </Box>
+            <Box style={{ width: 170, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 22, color: '#1A2420', fontWeight: 'bold' }}>OC-SORT</Text>
+                <Text style={{ fontSize: 15, color: '#4A5A54' }}>CVPR 2023 · 观测中心</Text>
+            </Box>
+            <Text style={{ width: 478, fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>用遮挡前后的真实观测纠正运动漂移，不依赖外观</Text>
+            <Text style={{ width: 380, fontSize: 18, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1.4 }}>HOTA 72.05%，综合精度第一</Text>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16, width: 1160, height: 76, background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 8, padding: '0 20px' }}>
+            <Box style={{ width: 44, height: 44, background: '#1F6E4E', borderRadius: 6, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>05</Text>
+            </Box>
+            <Box style={{ width: 170, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 22, color: '#1A2420', fontWeight: 'bold' }}>TrackTrack</Text>
+                <Text style={{ fontSize: 15, color: '#4A5A54' }}>CVPR 2025 · 轨迹中心</Text>
+            </Box>
+            <Text style={{ width: 478, fontSize: 18, color: '#4A5A54', lineHeight: 1.4 }}>让轨迹主动挑选最匹配的检测，并抑制虚假新轨迹</Text>
+            <Text style={{ width: 380, fontSize: 18, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1.4 }}>HOTA 71.39%，身份切换 22 次最低</Text>
+        </Box>
+
+        <Box style={{ width: 1160, height: 56, background: '#124B36', borderRadius: 8, padding: '0 20px', flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.4 }}>
+                5 种算法覆盖三条技术路线：外观特征、高低分框关联、观测与轨迹中心。
+            </Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>《农业大数据分析》综合实验 · 群养生猪行为识别与多目标跟踪对比</Text>
+        <Text style={{ fontSize: 14, color: '#1F6E4E', fontWeight: 'bold' }}>06</Text>
+    </Box>
+</Slide>

@@ -38,3 +38,8 @@ outputs/demo_uploads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 本地工具缓存（WorkBuddy 项目记忆 / slidep 幻灯片工具）
+.workbuddy/
+.slidep/
+.cache/

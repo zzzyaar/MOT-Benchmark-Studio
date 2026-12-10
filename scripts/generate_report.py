@@ -136,7 +136,8 @@ def build_vis_collage(out_path: Path, df_sum: pd.DataFrame, df_seq: pd.DataFrame
     tiles = []
     target_w, target_h = 840, 316
     for title, img_path in items:
-        img = cv2.imread(str(img_path))
+        # 用 np.fromfile + imdecode 读取，兼容含中文的 Windows 路径
+        img = cv2.imdecode(np.fromfile(str(img_path), dtype=np.uint8), cv2.IMREAD_COLOR)
         if img is None:
             raise FileNotFoundError(f"Missing visualization image: {img_path}")
         resized = cv2.resize(img, (target_w, target_h), interpolation=cv2.INTER_AREA)
@@ -165,7 +166,7 @@ def build_vis_collage(out_path: Path, df_sum: pd.DataFrame, df_seq: pd.DataFrame
     vpad = np.full((pad, row1.shape[1], 3), 255, dtype=np.uint8)
     grid = np.vstack([row1, vpad, row2, vpad, row3])
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(out_path), grid)
+    cv2.imencode('.png', grid)[1].tofile(str(out_path))
 
 
 def set_run_font(run, font_zh: str = "宋体", font_en: str = "Times New Roman", size_pt: float = 10.5, bold: bool = False, color: RGBColor = None) -> None:
@@ -357,7 +358,7 @@ def build_docx(chart_path: Path, vis_grid_path: Path, df_sum: pd.DataFrame, df_s
     p_course = add_p(doc, "《农业大数据分析》课程综合实验报告", space_before=10, space_after=4, indent_first_line=False, align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=13, font_zh="黑体", color=RGBColor(0x37, 0x41, 0x51))
     _ = p_course
     add_p(doc, "基于 YOLO11s 与五种多目标跟踪算法的\n群养生猪行为识别与跟踪对比实验", space_before=6, space_after=10, indent_first_line=False, align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size_pt=18, font_zh="黑体", color=RGBColor(0x1E, 0x3A, 0x8A))
-    add_p(doc, "小组成员（5人）：张言富 等（请补全其余组员姓名与学号）    实验日期：2026年12月", space_before=2, space_after=10, indent_first_line=False, align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=10.5, font_zh="宋体")
+    add_p(doc, "小组成员（5人）：黄检法、张言富、赖铠斌、冯煜明、杨济华    实验日期：2026年12月", space_before=2, space_after=10, indent_first_line=False, align=WD_ALIGN_PARAGRAPH.CENTER, size_pt=10.5, font_zh="宋体")
 
     # Abstract
     p_abs = doc.add_paragraph()
@@ -616,7 +617,7 @@ def build_docx(chart_path: Path, vis_grid_path: Path, df_sum: pd.DataFrame, df_s
     add_heading(doc, "5. 小组成员分工与贡献说明", level=1)
     add_p(
         doc,
-        "按照课程要求（5 人小组，每人负责一种跟踪算法实验及结果分析，组长统筹汇总与答辩汇报），本组成员分工及各方法对应结果如表 4 所示："
+        "按照课程要求（5 人小组，每人负责一种跟踪算法实验及结果分析），本组成员分工及各方法对应结果如表 4 所示："
     )
     def fmt_summary(r: pd.Series) -> str:
         return f"HOTA {float(r['HOTA(%)']):.2f}% / IDF1 {float(r['IDF1(%)']):.2f}% / MOTA {float(r['MOTA(%)']):.2f}% / IDSW {int(r['IDSW'])}"
@@ -625,11 +626,11 @@ def build_docx(chart_path: Path, vis_grid_path: Path, df_sum: pd.DataFrame, df_s
         doc,
         headers=["成员姓名", "学号", "负责算法与代码模块", "主要职责", "核心实验结果（测试集 15~19）"],
         rows=[
-            ["张言富", "【待填】", "OC-SORT\n(ocsort_runner.py)", "OC-SORT 实验调参、统一指标评测与平台构建", fmt_summary(trk_oc)],
-            ["【待填-组员2】", "【待填】", "TrackTrack\n(tracktrack_runner.py)", "接入官方仓库、调试 TPA/TAI 参数及结果汇报", fmt_summary(trk_tt)],
-            ["【待填-组员3】", "【待填】", "BoT-SORT\n(botsort_runner.py)", "数据预处理、YOLO11s 检测训练与 BoT-SORT 实验", fmt_summary(trk_bot)],
-            ["【待填-组员4】", "【待填】", "ByteTrack\n(bytetrack_runner.py)", "ByteTrack 实验调参、检测缓存导出及 PPT 制作", fmt_summary(trk_byte)],
-            ["【待填-组员5】", "【待填】", "DeepSORT\n(deepsort_runner.py)", "DeepSORT ReID 特征实验、视频可视化截图与报告汇总", fmt_summary(trk_deep)],
+            ["黄检法", "202425220106", "TrackTrack\n(tracktrack_runner.py)", "接入官方仓库、调试 TPA/TAI 参数及结果汇报", fmt_summary(trk_tt)],
+            ["张言富", "202425220629", "OC-SORT\n(ocsort_runner.py)", "OC-SORT 实验调参、统一指标评测与平台构建", fmt_summary(trk_oc)],
+            ["赖铠斌", "202425220109", "BoT-SORT\n(botsort_runner.py)", "数据预处理、YOLO11s 检测训练与 BoT-SORT 实验", fmt_summary(trk_bot)],
+            ["冯煜明", "202425220702", "ByteTrack\n(bytetrack_runner.py)", "ByteTrack 实验调参、检测缓存导出及 PPT 制作", fmt_summary(trk_byte)],
+            ["杨济华", "202425220627", "DeepSORT\n(deepsort_runner.py)", "DeepSORT ReID 特征实验、视频可视化截图与报告汇总", fmt_summary(trk_deep)],
         ],
         col_widths_cm=[2.6, 2.2, 3.8, 3.8, 3.8],
     )

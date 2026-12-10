@@ -1,0 +1,73 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'column', width: 1160 }}>
+        <Text style={{ fontSize: 16, color: '#1F6E4E', fontWeight: 'bold', letterSpacing: 1 }}>03　实验成果与分工</Text>
+        <Text style={{ fontSize: 32, color: '#1A2420', fontWeight: 'bold', lineHeight: 1.25, marginTop: 8 }}>关键发现：跨类别 NMS 是必要前置</Text>
+        <Box style={{ height: 1, width: 1160, background: '#D6E0DB', marginTop: 14 }} />
+    </Box>
+
+    <Box style={{ flexDirection: 'row', width: 1160, height: 486, gap: 32, marginTop: 32 }}>
+        <Box style={{ width: 640, height: 486, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Chart
+                style={{ width: 640, height: 366 }}
+                chartType='barChart'
+                barDirection='column'
+                grouping='clustered'
+                title='HOTA(%)：关闭与开启跨类别 NMS 对比'
+                titleColor='#1A2420'
+                showLegend={true}
+                showDataLabels={true}
+                legendColor='#4A5A54'
+                axisColor='#4A5A54'
+                dataLabelColor='#1A2420'
+                colors={['#8B9C96', '#1F6E4E']}
+                background='#FFFFFF'
+                data={[
+                    ['算法', '关闭跨类别 NMS', '开启跨类别 NMS'],
+                    ['OC-SORT', 57.56, 72.05],
+                    ['DeepSORT', 54.42, 62.9],
+                    ['ByteTrack', 64.81, 67.83],
+                    ['BoT-SORT', 68.23, 69.48],
+                    ['TrackTrack', 70.67, 71.39],
+                ]}
+            />
+            <Box style={{ width: 640, height: 104, background: '#F7FAF8', border: '1px solid #E5EBE8', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 18, color: '#4A5A54', lineHeight: 1.45 }}>
+                    生猪进食与站立外观相近，未启用跨类别 NMS 时同一头猪会同时输出 eat 和 stand 两个框，跟踪器据此重复建轨并产生虚警。
+                </Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 488, height: 486, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Box style={{ width: 488, height: 146, background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>检测输出变化</Text>
+                <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.45 }}>测试集检测框由 19650 个精简到 17452 个</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+                    <Text style={{ fontSize: 30, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>2265 → 0</Text>
+                    <Text style={{ fontSize: 17, color: '#1F6E4E', fontWeight: 'bold' }}>对同猪重叠框</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 488, height: 146, background: '#F0F7F3', border: '1px solid #D6E0DB', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>HOTA 全部上升</Text>
+                <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.45 }}>5 种算法一致受益，去重消除了重复建轨与虚警</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+                    <Text style={{ fontSize: 30, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1 }}>+14.49</Text>
+                    <Text style={{ fontSize: 17, color: '#1F6E4E', fontWeight: 'bold' }}>个百分点（OC-SORT）</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 488, height: 162, background: '#124B36', borderRadius: 8, padding: 16, flexDirection: 'column', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>身份切换大幅下降</Text>
+                <Text style={{ fontSize: 17, color: '#D6E0DB', lineHeight: 1.45 }}>OC-SORT 由 433 次降到 31 次，DeepSORT 由 501 次降到 176 次</Text>
+                <Text style={{ fontSize: 17, color: '#FFC107', fontWeight: 'bold', lineHeight: 1.45 }}>跨类别 NMS 是多行为检测加跟踪的必要前置步骤</Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>《农业大数据分析》综合实验 · 群养生猪行为识别与多目标跟踪对比</Text>
+        <Text style={{ fontSize: 14, color: '#1F6E4E', fontWeight: 'bold' }}>12</Text>
+    </Box>
+</Slide>

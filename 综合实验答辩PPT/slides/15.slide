@@ -1,0 +1,17 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ width: 1160, height: 500, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 64, color: '#1F6E4E', fontWeight: 'bold', lineHeight: 1.2 }}>谢谢聆听</Text>
+        <Box style={{ height: 1, width: 240, background: '#D6E0DB', marginTop: 28 }} />
+        <Text style={{ fontSize: 26, color: '#1A2420', marginTop: 24 }}>敬请批评指正</Text>
+        <Text style={{ fontSize: 17, color: '#4A5A54', marginTop: 20 }}>《农业大数据分析》课程综合实验　|　2026 年 12 月</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 560, left: 0, width: 1280, height: 160, background: '#124B36', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+        <Text style={{ fontSize: 18, color: '#9CC7B4' }}>实验数据与算法</Text>
+        <Text style={{ fontSize: 20, color: '#FFFFFF', fontWeight: 'bold' }}>
+            PIG22_subset　·　YOLO11s　·　ByteTrack / TrackTrack / OC-SORT / BoT-SORT / DeepSORT
+        </Text>
+    </Box>
+</Slide>

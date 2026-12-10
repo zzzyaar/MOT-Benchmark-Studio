@@ -1,0 +1,81 @@
+<Slide style={{ width: 1280, height: 720, padding: '60px 60px 60px 60px', background: '#FFFFFF', position: 'relative', fontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1F6E4E' }} />
+
+    <Box style={{ flexDirection: 'column', width: 1160 }}>
+        <Text style={{ fontSize: 16, color: '#1F6E4E', fontWeight: 'bold', letterSpacing: 1 }}>01　研究背景与实验设计</Text>
+        <Text style={{ fontSize: 32, color: '#1A2420', fontWeight: 'bold', lineHeight: 1.25, marginTop: 8 }}>为什么做：猪场监测的三个难点</Text>
+        <Box style={{ height: 1, width: 1160, background: '#D6E0DB', marginTop: 14 }} />
+    </Box>
+
+    <Box style={{ flexDirection: 'row', width: 1160, height: 486, gap: 32, marginTop: 32 }}>
+        <Box style={{ width: 700, height: 486, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Box style={{ flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontSize: 24, color: '#1F6E4E', fontWeight: 'bold' }}>现状</Text>
+                <Text style={{ fontSize: 22, color: '#4A5A54', lineHeight: 1.55 }}>
+                    规模化猪场需要逐头掌握采食、躺卧、站立等行为。人工巡检耗时且无法全天候，穿戴式传感器易脱落并引发应激。
+                </Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontSize: 24, color: '#1F6E4E', fontWeight: 'bold' }}>难在哪里</Text>
+                <Text style={{ fontSize: 22, color: '#4A5A54', lineHeight: 1.55 }}>
+                    俯拍场景下猪只密集贴靠、遮挡严重，体色体型高度同质化，姿态频繁变化。检测器只输出逐帧边框，无法维持跨帧的身份编号。
+                </Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontSize: 24, color: '#1F6E4E', fontWeight: 'bold' }}>本次任务</Text>
+                <Text style={{ fontSize: 22, color: '#4A5A54', lineHeight: 1.55 }}>
+                    在 PIG22_subset 上完成 4 类行为检测，对比 5 种跟踪算法保持身份编号的能力。
+                </Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 428, height: 486, flexDirection: 'column', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: 24, color: '#1A2420', fontWeight: 'bold' }}>4 类行为标签</Text>
+
+            <Box style={{ width: 428, height: 96, background: '#F0F7F3', borderRadius: 8, padding: 14, flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Box style={{ width: 12, height: 12, background: '#1F6E4E', borderRadius: 6 }} />
+                    <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>eat</Text>
+                    <Text style={{ fontSize: 20, color: '#4A5A54' }}>进食</Text>
+                    
+                </Box>
+                <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.4 }}>反映采食规律与个体健康状况</Text>
+            </Box>
+
+            <Box style={{ width: 428, height: 96, background: '#F0F7F3', borderRadius: 8, padding: 14, flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Box style={{ width: 12, height: 12, background: '#4C9C7A', borderRadius: 6 }} />
+                    <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>lie</Text>
+                    <Text style={{ fontSize: 20, color: '#4A5A54' }}>躺卧</Text>
+                    
+                </Box>
+                <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.4 }}>反映休息时长与猪舍环境舒适度</Text>
+            </Box>
+
+            <Box style={{ width: 428, height: 96, background: '#F0F7F3', borderRadius: 8, padding: 14, flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Box style={{ width: 12, height: 12, background: '#FFC107', borderRadius: 6 }} />
+                    <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>stand</Text>
+                    <Text style={{ fontSize: 20, color: '#4A5A54' }}>站立</Text>
+                    
+                </Box>
+                <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.4 }}>反映活动量与异常跛行</Text>
+            </Box>
+
+            <Box style={{ width: 428, height: 96, background: '#F9ECEE', borderRadius: 8, padding: 14, flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Box style={{ width: 12, height: 12, background: '#D9534F', borderRadius: 6 }} />
+                    <Text style={{ fontSize: 20, color: '#1A2420', fontWeight: 'bold' }}>other</Text>
+                    <Text style={{ fontSize: 20, color: '#4A5A54' }}>其他</Text>
+                    
+                </Box>
+                <Text style={{ fontSize: 17, color: '#4A5A54', lineHeight: 1.4 }}>过渡姿态，样本量最少</Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, height: 30, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#4A5A54' }}>《农业大数据分析》综合实验 · 群养生猪行为识别与多目标跟踪对比</Text>
+        <Text style={{ fontSize: 14, color: '#1F6E4E', fontWeight: 'bold' }}>03</Text>
+    </Box>
+</Slide>
