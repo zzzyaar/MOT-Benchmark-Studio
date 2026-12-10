@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>群养生猪行为识别与多目标跟踪对比系统 | PIG22 Benchmark Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">P22</div>
+        <div>
+          <div class="brand-title">群养生猪行为识别与多目标跟踪实验平台</div>
+          <div class="brand-sub">Shared YOLO11s Detector (agnostic_nms) · 5 MOT Trackers Benchmark</div>
+        </div>
+      </div>
+
+      <nav class="main-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="workspace">推理与视频对比工作台</button>
+        <button class="tab-btn" data-tab="benchmark">实验基准数据总览 (15~19)</button>
+      </nav>
+
+      <div class="status-pill" id="modelStatusPill">
+        <span class="dot dot-warn" id="modelDot"></span>
+        <span id="modelStatusText">正在初始化模型...</span>
+      </div>
+    </header>
+
+    <!-- TAB 1: Inference & Playback Workbench -->
+    <main id="tab-workspace" class="tab-panel active">
+      <div class="workspace-grid">
+        <!-- Left Sidebar Controls -->
+        <aside class="sidebar">
+          <!-- Mode Card -->
+          <section class="card">
+            <div class="card-title">1. 运行模式</div>
+            <div class="mode-switch">
+              <button class="mode-btn active" data-mode="batch" id="btnModeBatch">
+                <strong>先推理后播放</strong>
+                <span>支持多算法同时推理与对比</span>
+              </button>
+              <button class="mode-btn" data-mode="live" id="btnModeLive">
+                <strong>实时逐帧推理</strong>
+                <span>单算法即时流式检测</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Source Selection Card -->
+          <section class="card">
+            <div class="card-title">2. 视频 / 图像输入源</div>
+            <label class="field-label" for="presetSelect">内置测试集视频（开箱即用）</label>
+            <select id="presetSelect" class="select-input"></select>
+
+            <div class="upload-box" id="uploadDropzone">
+              <input type="file" id="fileInput" accept="video/*,image/*" hidden />
+              <button type="button" class="btn btn-secondary btn-full" id="btnUpload">
+                选择本地视频或图片 (MP4 / AVI / JPG)
+              </button>
+              <div class="hint-text" id="activeSourceBadge">当前源：加载中...</div>
+            </div>
+
+            <div id="batchFrameLimitRow" class="field-row">
+              <label class="field-label" for="maxFramesSelect">推理帧数范围</label>
+              <select id="maxFramesSelect" class="select-input">
+                <option value="0">完整视频（全部帧）</option>
+                <option value="100" selected>前 100 帧（快速多算法对比 · 约10s）</option>
+                <option value="150">前 150 帧（半程演示）</option>
+              </select>
+            </div>
+
+            <div id="liveSourceExtra" class="hidden">
+              <div class="check-row">
+                <label class="check-pill"><input type="checkbox" id="chkLiveCam" /> 使用本地摄像头 (Camera 0)</label>
+                <label class="check-pill"><input type="checkbox" id="chkLiveLoop" checked /> 循环播放</label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tracker Selection Card -->
+          <section class="card">
+            <div class="card-title-row">
+              <span class="card-title">3. 跟踪算法选择</span>
+              <div id="batchQuickSelect" class="quick-links">
+                <button type="button" class="link-btn" id="btnSelectTop3">Top3</button>
+                <button type="button" class="link-btn" id="btnSelectAll">全选5种</button>
+              </div>
+            </div>
+
+            <div id="batchTrackerList" class="tracker-checks"></div>
+
+            <div id="liveTrackerRow" class="hidden">
+              <label class="field-label" for="liveTrackerSelect">单算法选择</label>
+              <select id="liveTrackerSelect" class="select-input"></select>
+            </div>
+          </section>
+
+          <!-- Parameters & Run Card -->
+          <section class="card">
+            <div class="card-title">4. 推理参数与执行</div>
+            <div class="slider-row">
+              <span>置信度阈值: <strong id="confValueLabel">0.25</strong></span>
+              <input type="range" id="confSlider" min="0.15" max="0.65" step="0.05" value="0.25" />
+            </div>
+            <div class="check-row">
+              <label class="check-pill" title="避免同一头猪产生多个不同类别重叠框">
+                <input type="checkbox" id="chkAgnostic" checked /> 跨类别 NMS 去重
+              </label>
+              <label class="check-pill"><input type="checkbox" id="chkTrails" checked /> 轨迹线</label>
+              <label class="check-pill"><input type="checkbox" id="chkConf" checked /> 置信度</label>
+            </div>
+
+            <!-- Batch Action Buttons -->
+            <div id="batchActions" class="action-stack">
+              <button type="button" class="btn btn-primary btn-full" id="btnStartBatch">
+                开始批量推理并生成对比结果
+              </button>
+              <button type="button" class="btn btn-danger btn-full hidden" id="btnCancelBatch">
+                取消当前推理任务
+              </button>
+              <div id="batchProgressBox" class="progress-box hidden">
+                <div class="progress-meta">
+                  <span id="batchStageText">准备中...</span>
+                  <strong id="batchPctText">0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="batchProgressBar" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Action Buttons -->
+            <div id="liveActions" class="action-grid hidden">
+              <button type="button" class="btn btn-primary" id="btnLiveStart">开始实时</button>
+              <button type="button" class="btn btn-warn" id="btnLivePause">暂停/继续</button>
+              <button type="button" class="btn btn-danger" id="btnLiveStop">停止</button>
+            </div>
+          </section>
+        </aside>
+
+        <!-- Main Player + Right Frame Stats -->
+        <section class="stage-area">
+          <!-- Batch Result Switcher Bar -->
+          <div class="card switcher-bar" id="resultSwitcherBar">
+            <div class="switcher-left">
+              <span class="switcher-label">结果视频切换：</span>
+              <div class="pill-group" id="trackerResultPills">
+                <span class="muted-text">选择视频与多个算法点击“开始批量推理”，完成后可在此一键切换</span>
+              </div>
+            </div>
+            <div class="switcher-right hidden" id="compareToggleWrap">
+              <label class="check-pill">
+                <input type="checkbox" id="chkSideBySide" /> 双路同帧对比
+              </label>
+              <select id="compareRightSelect" class="select-compact hidden"></select>
+            </div>
+          </div>
+
+          <!-- Video Stage + Telemetry Split -->
+          <div class="player-telemetry-grid">
+            <!-- Video Canvas Card -->
+            <div class="card player-card">
+              <div class="viewport" id="viewportSingle">
+                <img id="stageImage" alt="结果预览画面" />
+                <div class="viewport-badge hidden" id="singleTrackerBadge"></div>
+              </div>
+              <div class="viewport-dual hidden" id="viewportDual">
+                <div class="dual-pane">
+                  <div class="dual-tag" id="dualLeftTag">算法 A</div>
+                  <img id="dualLeftImg" alt="对比左侧" />
+                </div>
+                <div class="dual-pane">
+                  <div class="dual-tag" id="dualRightTag">算法 B</div>
+                  <img id="dualRightImg" alt="对比右侧" />
+                </div>
+              </div>
+
+              <!-- Player Controls (Batch playback) -->
+              <div class="player-controls" id="batchPlayerControls">
+                <button type="button" class="btn btn-sm btn-primary" id="btnPlayPause" disabled>播放</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btnReplay" disabled>重播</button>
+                <input type="range" id="timelineSlider" min="1" max="1" value="1" disabled />
+                <span class="frame-counter" id="frameCounterLabel">0 / 0</span>
+                <select id="speedSelect" class="select-compact" title="播放倍速（测试视频原速为 5 fps）">
+                  <option value="1">1x (原速 5fps)</option>
+                  <option value="2">2x (10fps)</option>
+                  <option value="3" selected>3x (15fps 流畅)</option>
+                  <option value="5">5x (25fps)</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-teal" id="btnScreenshot" disabled>保存截图</button>
+                <button type="button" class="btn btn-sm btn-purple" id="btnExportCsv" disabled>导出CSV</button>
+              </div>
+
+              <!-- Live Controls Bar -->
+              <div class="player-controls hidden" id="livePlayerControls">
+                <span class="live-indicator" id="liveStatusText">实时推理待机（不会自动启动）</span>
+                <div class="live-actions-right">
+                  <button type="button" class="btn btn-sm btn-teal" id="btnLiveScreenshot">保存截图</button>
+                  <button type="button" class="btn btn-sm btn-purple" id="btnLiveExportCsv">导出CSV</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Frame Behavior Telemetry -->
+            <div class="card telemetry-card">
+              <div class="card-title">当前帧行为与个体统计</div>
+              <div class="mini-kpi-row">
+                <div class="mini-kpi">
+                  <span class="k-label">当前目标</span>
+                  <strong class="k-val" id="curPigCount">0 头</strong>
+                </div>
+                <div class="mini-kpi">
+                  <span class="k-label" id="curFpsLabel">速度</span>
+                  <strong class="k-val" id="curFpsVal">--</strong>
+                </div>
+              </div>
+
+              <div class="behavior-grid">
+                <div class="beh-card beh-eat"><span>进食 eat</span><strong id="cntEat">0</strong></div>
+                <div class="beh-card beh-lie"><span>躺卧 lie</span><strong id="cntLie">0</strong></div>
+                <div class="beh-card beh-stand"><span>站立 stand</span><strong id="cntStand">0</strong></div>
+                <div class="beh-card beh-other"><span>其他 other</span><strong id="cntOther">0</strong></div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>当前行为</th>
+                      <th>累计帧</th>
+                      <th>主导行为</th>
+                    </tr>
+                  </thead>
+                  <tbody id="idTableBody">
+                    <tr><td colspan="4" class="empty-cell">暂无跟踪数据</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Batch Run GT-Free Comparison Panel (Req 6) -->
+          <section class="card run-compare-card" id="runComparePanel">
+            <div class="card-title-row">
+              <div>
+                <div class="card-title">本次推理多算法实测对比面板</div>
+                <div class="sub-note" id="runCompareSubtitle">
+                  无需标准答案（GT）即可计算的通用客观指标：检测与跟踪耗时、吞吐率、轨迹连续性及行为统计
+                </div>
+              </div>
+              <span class="tag-pill" id="runVideoInfoBadge">待运行</span>
+            </div>
+
+            <div id="runCompareEmpty" class="empty-banner">
+              选择视频并勾选多种跟踪算法运行“先推理后播放”后，此处将自动展示本次运行的耗时、FPS、轨迹连贯性与行为占比对比图表。
+            </div>
+
+            <div id="runCompareContent" class="hidden">
+              <div class="charts-2col">
+                <div class="chart-box">
+                  <div class="chart-title">处理吞吐率对比（综合 FPS vs 纯跟踪 FPS）</div>
+                  <div id="runSpeedChart" class="svg-chart"></div>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-title">轨迹稳定性对比（平均轨迹长 &amp; 唯一 ID 总数）</div>
+                  <div id="runTrackChart" class="svg-chart"></div>
+                </div>
+              </div>
+
+              <div class="table-wrap mt-12">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>跟踪算法</th>
+                      <th>跟踪耗时(ms/帧)</th>
+                      <th>纯跟踪 FPS</th>
+                      <th>综合 FPS(含检测)</th>
+                      <th>总耗时(s)</th>
+                      <th>独立 ID 数</th>
+                      <th>平均轨迹长(帧)</th>
+                      <th>连续度(%)</th>
+                      <th>平均目标数/帧</th>
+                      <th>行为占比 (eat / lie / stand / other)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="runCompareBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: Formal Experiment Benchmark Overview (Req 5) -->
+    <main id="tab-benchmark" class="tab-panel">
+      <section class="kpi-strip" id="benchKpiStrip"></section>
+
+      <section class="card mt-14">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">PIG22_subset 测试集五种跟踪算法定量对比</div>
+            <div class="sub-note" id="benchDatasetNote">加载中...</div>
+          </div>
+          <div class="pill-group" id="benchSeqPills">
+            <button class="pill active" data-seq="overall">总览 (15~19 合计)</button>
+            <button class="pill" data-seq="15">视频 15</button>
+            <button class="pill" data-seq="16">视频 16</button>
+            <button class="pill" data-seq="17">视频 17</button>
+            <button class="pill" data-seq="18">视频 18</button>
+            <button class="pill" data-seq="19">视频 19</button>
+          </div>
+        </div>
+
+        <div class="charts-2col mt-12">
+          <div class="chart-box">
+            <div class="chart-title">综合精度指标对比：HOTA / IDF1 / MOTA（% · 越高越好）</div>
+            <div id="benchAccChart" class="svg-chart"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">身份切换次数 IDSW 对比（次 · 越低越稳定）</div>
+            <div id="benchIdswChart" class="svg-chart"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap mt-14">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>跟踪算法</th>
+                <th>HOTA (%)</th>
+                <th>DetA (%)</th>
+                <th>AssA (%)</th>
+                <th>IDF1 (%)</th>
+                <th>MOTA (%)</th>
+                <th>IDSW ↓</th>
+                <th>FP ↓</th>
+                <th>FN ↓</th>
+              </tr>
+            </thead>
+            <tbody id="benchTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="bench-bottom-grid mt-14">
+        <section class="card">
+          <div class="card-title">共享目标检测器性能（YOLO11s · 验证集 05 号视频）</div>
+          <div class="table-wrap mt-8">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>行为类别</th>
+                  <th>Precision (%)</th>
+                  <th>Recall (%)</th>
+                  <th>mAP@0.5 (%)</th>
+                </tr>
+              </thead>
+              <tbody id="detectorTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">核心实验发现与算法选型结论</div>
+          <ul class="insight-list">
+            <li><strong>跨类别 NMS（agnostic_nms=True）显著提点：</strong>消除同一头猪因姿态模糊产生的 2,265 对重叠多类别框后，5 种算法指标全面大幅上涨，OC-SORT HOTA 由 57.56% 跃升至 <strong>72.05%</strong>（IDSW 433→31）。</li>
+            <li><strong>OC-SORT 与 TrackTrack 稳居第一梯队：</strong>OC-SORT 取得最高综合精度（HOTA 72.05% / IDF1 85.81% / MOTA 84.99%）；CVPR 2025 的 TrackTrack 取得全场最低身份切换（<strong>IDSW = 22</strong>，HOTA 71.39%）。</li>
+            <li><strong>BoT-SORT 误检控制最佳：</strong>取得最低误检（<strong>FP = 95</strong>），ByteTrack 以纯运动两阶段关联获得 67.83% HOTA。</li>
+            <li><strong>通用外观 ReID 在猪舍场景失效：</strong>未针对生猪微调的 MobileNet ReID（DeepSORT）在体色高度一致的俯拍群体上容易干扰匹配，IDSW 仍为最高（176 次，HOTA 62.90%）。</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toastMsg"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
