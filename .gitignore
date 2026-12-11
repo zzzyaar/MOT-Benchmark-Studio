@@ -43,3 +43,6 @@ Thumbs.db
 .workbuddy/
 .slidep/
 .cache/
+
+# 文档转换中间产物
+output/brief-compose/
